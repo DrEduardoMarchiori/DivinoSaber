@@ -16,6 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Teste automático: abre o app num navegador e passa por todas as telas antes de montar o APK
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testar o app (todas as telas)
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          (cd app/src/main/assets/www && python -m http.server 8768 > /dev/null 2>&1 &)
+          sleep 2
+          python tests/smoke.py http://localhost:8768/index.html
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
