@@ -192,3 +192,120 @@ SDS.PLANOS = [
   ['REV 21:3-5','Toda lágrima enxugada','Que esperança fica de pé em você?'],
   ['1TH 4:13-14','Esperança no luto','Com quem você pode falar sobre essa saudade?']]}
 ];
+
+/* ============================================================
+   ABERTURA, VERSÕES E CAMADAS
+   Versão pela idade: infantil (6 a 12), jovem (13 a 17), adulto (18+).
+   Camada pelo conhecimento: neófito, acólito, sábio.
+   ============================================================ */
+SDS.VERSOES = {
+ infantil:{nome:'Infantil',min:6,max:12,desc:'Histórias, atividades e curiosidades para crianças, de preferência com um adulto por perto.'},
+ jovem:{nome:'Jovem',min:13,max:17,desc:'O caminho completo do Codex, com práticas pensadas para a juventude.'},
+ adulto:{nome:'Adulto',min:18,max:130,desc:'O caminho completo do Codex: palavra, pensadores, corpo e diário.'}
+};
+SDS.CAMADAS = [
+ {id:'neofito',nome:'Neófito',desc:'Para quem está começando. O essencial, em linguagem simples.'},
+ {id:'acolito',nome:'Acólito',desc:'Para quem já caminha. Cada dia ganha um "Ir mais fundo" com o pensamento do Open Codex.'},
+ {id:'sabio',nome:'Sábio',desc:'Para quem estuda. Além do aprofundamento, vêm as conexões com filosofia, matemática e teologia, e as fontes para ler.'}
+];
+/* Perguntas da abertura. Cada opção: [texto, pontos de 0 a 2] */
+SDS.ABERTURA = {
+ adulto:[
+  ['Com que frequência você lê a Bíblia?',[['Quase nunca',0],['De vez em quando',1],['Leio e estudo com frequência',2]]],
+  ['Filosofia, para você, é...',[['Um assunto que nunca estudei',0],['Já li alguns autores',1],['Algo que estudo e discuto',2]]],
+  ['Você conhece o Open Codex e ideias como o Zero, a Fratura e os Portais?',[['Nunca ouvi falar',0],['Conheço um pouco',1],['Conheço bem',2]]],
+  ['Quem escreveu "penso, logo existo"?',[['Platão',0],['René Descartes',2],['Aristóteles',0],['Não sei',0]]],
+  ['Qual destes é um número primo?',[['9',0],['15',0],['13',2],['Não sei',0]]],
+  ['Quem escreveu que "nosso coração vive inquieto até descansar em Deus"?',[['Martinho Lutero',0],['Immanuel Kant',0],['Agostinho de Hipona',2],['Não sei',0]]]
+ ],
+ infantil:[
+  ['Você já ouviu histórias da Bíblia, como a de Noé ou de Davi e Golias?',[['Ainda não',0],['Algumas',1],['Muitas!',2]]],
+  ['Você gosta de fazer perguntas difíceis, tipo "de onde veio tudo?"',[['Não muito',0],['Às vezes',1],['Adoro!',2]]],
+  ['Você gosta de desafios de matemática?',[['Não muito',0],['Um pouco',1],['Muito!',2]]]
+ ]
+};
+
+/* Ir mais fundo: a = Acólito (pensamento do Open Codex); s = Sábio (conexões); f = fontes para estudar */
+SDS.APROFUNDAR = [
+ {a:'No Open Codex, o Zero não é ausência: é potencial contido, a quietude que existia antes de qualquer começo. Toda teologia, filosofia e lei científica é escrita depois desse ponto. A pergunta do acólito é: o que em mim ainda está dobrado, esperando para se desdobrar?',
+  s:'A tradição mística deu muitos nomes a esse fundo: Ein Sof na Cabala, a via negativa de Dionísio Areopagita, que só diz de Deus o que Ele não é. Na matemática, o zero de Brahmagupta torna possível a escrita por posição: o vazio é o que dá valor ao lugar.',
+  f:'Open Codex, cap. I · Gênesis 1:1-2 · Pseudo-Dionísio, Teologia Mística · Brahmagupta, Brāhmasphuṭasiddhānta (628)'},
+ {a:'Para o Codex, o Um é o primeiro fato: algo existe em vez de nada. Antes de qualquer papel social, há o espanto de ser. É desse espanto que nasce a reverência.',
+  s:'Parmênides afirmou que o ser é e o não-ser não é. Plotino, nas Enéadas, descreve o Uno além do próprio ser, de onde tudo procede e para onde tudo retorna. Tomás de Aquino lê Êxodo 3:14 como o nome mais próprio de Deus: aquele cuja essência é existir.',
+  f:'Open Codex, cap. I · Êxodo 3:14 · Plotino, Enéadas VI.9 · Tomás de Aquino, Suma Teológica I, q.13, a.11'},
+ {a:'O Codex chama de Eco a primeira vibração: antes da luz, há contraste e ritmo, "mais aqui, menos ali". Você também é feito de ecos: batimento, respiração, ciclos de humor. Cuidar dos seus ritmos é trabalhar com algo muito antigo.',
+  s:'Pitágoras falou da música das esferas, e Kepler, em Harmonices Mundi (1619), procurou razões musicais nas órbitas dos planetas. Na física, toda onda é diferença no tempo, e informação é diferença que pode ser lida. Em João 1:1, Logos é palavra, razão e proporção ao mesmo tempo.',
+  f:'Open Codex, cap. II · João 1:1-5 · Kepler, Harmonices Mundi (1619) · Boécio, De institutione musica'},
+ {a:'Para o Codex, sem fratura não haveria "você": a primeira linha separa dentro e fora, eu e não-eu. A questão não é se você está dividido, mas o que faz com a fratura que você é. Fratura que respira vira relação; fratura sem ar vira fragmentação.',
+  s:'Descartes separa a coisa pensante da coisa extensa nas Meditações (1641). Paulo, em Romanos 7, descreve a divisão interior séculos antes da psicologia. Hoje, a terapia dos sistemas familiares internos, de Richard Schwartz, trata a mente como uma pequena sociedade de partes.',
+  f:'Open Codex, cap. III · Gênesis 1:4 · Romanos 7:14-25 · Descartes, Meditações (1641)'},
+ {a:'O círculo é o que contém a fratura: centro, raio e limite. Seu "eu" ao longo do tempo é um círculo interior; família, igreja e cultura são círculos de fora. Um bom círculo é firme o bastante para não se desfazer e flexível o bastante para deixar a vida entrar.',
+  s:'Arquimedes, em A medida do círculo, cerca o π entre 3 10/71 e 3 1/7 pelo método da exaustão. Nicolau de Cusa usou o círculo infinito como imagem de Deus. O Codex propõe um teste para círculos coletivos: aqui é possível dizer a verdade, mudar e ir embora sem ser tratado como traidor?',
+  f:'Open Codex, cap. IV · Isaías 40:22 · Arquimedes, A medida do círculo · Nicolau de Cusa, A douta ignorância (1440)'},
+ {a:'O Codex distingue portais dados (que acontecem), escolhidos (que você atravessa) e revelados (que você finalmente enxerga). Um portal primo não se divide em partes menores: é um antes e um depois. Cuidado com portais falsos, vendidos por quem diz ser dono da porta.',
+  s:'Euclides prova que os primos são infinitos (Elementos IX.20). O Teorema Fundamental da Aritmética diz que todo número inteiro se escreve de um só jeito como produto de primos, como uma vida feita de seus portais. Na Bíblia, o Mar Vermelho e o Jordão são limiares que criam um povo novo.',
+  f:'Open Codex, cap. V · Mateus 7:13-14 · Êxodo 14 · Josué 3 · Euclides, Elementos IX.20'},
+ {a:'Borda é o limite da capacidade, e é diferente do portal: no portal você atravessa, na borda você fica. O Codex alerta para dois enganos: fugir de todo desconforto e romantizar o colapso. Na borda, nada de decisões que não têm volta: primeiro descanso, presença e ajuda.',
+  s:'Pascal, nos Pensamentos, coloca o ser humano entre dois infinitos. Elias, debaixo do zimbro (1 Reis 19), recebe pão e sono antes de qualquer revelação. O psiquiatra Daniel Siegel chama de "janela de tolerância" a faixa em que conseguimos sentir sem desabar.',
+  f:'Open Codex, cap. VI · 2 Coríntios 12:7-10 · 1 Reis 19:1-8 · Pascal, Pensamentos'},
+ {a:'O Codex propõe três eixos: verdade ou negação, cuidado ou exploração, reverência ou desprezo. Orientação não é perfeição: é a direção em que você se corrige ao longo do tempo. Compare o código que você diz ter com o que você realmente vive.',
+  s:'Miqueias 6:8 resume a ética dos profetas em três movimentos. Aristóteles define virtude como hábito, não como ato isolado. O Codex aponta três desvios: o cinismo (verdade sem cuidado), o fanatismo (reverência sem verdade) e a dormência (a bússola desligada).',
+  f:'Open Codex, cap. VII · Miqueias 6:8 · Aristóteles, Ética a Nicômaco II · Kant, Crítica da razão prática (conclusão)'},
+ {a:'Você é um fio entre fios: verticais (ancestrais, linhagens) e horizontais (pares, sistemas). Ninguém é culpado pelo que não escolheu, mas responde pelo que faz com o que recebeu. Tanto a cura quanto o dano viajam pela trama.',
+  s:'Buber, em Eu e Tu (1923), distingue o encontro Eu-Tu do uso Eu-Isso. Paulo descreve a comunidade como um corpo de muitos membros. A teoria de sistemas e a imagem budista da rede de Indra falam da mesma interdependência.',
+  f:'Open Codex, cap. VIII · Eclesiastes 4:9-12 · 1 Coríntios 12:12-27 · Buber, Eu e Tu (1923)'},
+ {a:'Para o Codex, o sofrimento não é desperdício nem é sagrado por si só: é material perigoso. Sombra é tudo o que você se recusa a ver como seu. O caminho tem quatro movimentos: ver, conter, integrar e soltar o que não é seu.',
+  s:'Jung desenvolve a ideia de sombra em Aion (1951). Romanos 7 talvez seja a primeira descrição da sombra em primeira pessoa. O Codex separa a dor limpa, que pertence ao fato, da dor em laço, que é a história que contamos por cima dele.',
+  f:'Open Codex, cap. IX · Salmo 139 · Romanos 7:19 · Jung, Aion (1951)'},
+ {a:'A morte é o último portal primo. O Codex rejeita tanto a negação quanto a obsessão e propõe fazer companhia à própria finitude. O que certamente continua: a matéria, a trama e a história. O que talvez continue, cada tradição imagina de um jeito, e o Codex nunca usa o mistério como ameaça.',
+  s:'Agostinho, no livro XI das Confissões, pensa o tempo como distensão da alma. Eclesiastes fala do pó que volta à terra e do espírito que volta a Deus. Ernest Becker, em A negação da morte, mostra culturas inteiras se organizando para não olhar para ela.',
+  f:'Open Codex, cap. X · Eclesiastes 12:1-7 · Agostinho, Confissões XI · Ernest Becker, A negação da morte (1973)'},
+ {a:'Para o Codex, números são lentes, não algemas: 1 é existência, 2 é fratura, 3 é relação, 4 é estrutura, 7 é transformação, 12 é completude organizada e 13 é o passo além. Os primos são movimentos indivisíveis. Use os números para enxergar padrões, nunca para prever ou controlar.',
+  s:'Gödel (1931) provou que todo sistema formal consistente que contém a aritmética tem verdades que não consegue provar: nenhum mapa se fecha sobre si. Sabedoria 11:20 diz que Deus dispôs tudo com medida, número e peso.',
+  f:'Open Codex, cap. XI · Sabedoria 11:20 · Salmo 147:4 · Kurt Gödel, Sobre proposições formalmente indecidíveis (1931)'}
+];
+
+/* ---------- Versão infantil ----------
+   Para cada conceito: t título · h história · v/r versículo · p pergunta para conversar em família
+   at atividade · sab curiosidade (Acólito) · des desafio (Sábio) */
+SDS.INFANTIL = {
+ conceitos:[
+  {t:'Antes de tudo',h:'Antes de existir o mundo, não tinha céu, nem mar, nem bichos. Mas Deus já estava lá, cheio de ideias. Uma folha em branco também parece vazia, mas pode virar o desenho mais lindo!',v:'No princípio criou Deus os céus e a terra.',r:'Gênesis 1:1',p:'Se você pudesse criar uma coisa nova no mundo, o que seria?',at:'Pegue uma folha em branco e desenhe o que você imaginar.',sab:'O número zero foi inventado na Índia há mais de mil anos. Antes dele, ninguém conseguia escrever o 10 ou o 100 do jeito que a gente escreve!',des:'Quantos zeros tem o número mil?'},
+  {t:'Você é único',h:'No mundo inteiro não existe ninguém igual a você. Nem a sua impressão digital é igual à de outra pessoa! Deus já te conhecia antes mesmo de você nascer.',v:'Antes que te formasse no ventre eu te conheci.',r:'Jeremias 1:5',p:'O que você tem de especial?',at:'Pinte a ponta do dedão com caneta e carimbe num papel: essa marca é só sua.',sab:'Cada pessoa tem uma impressão digital diferente. Até os gêmeos idênticos!',des:'Qual número, quando você multiplica por qualquer outro, deixa o outro do mesmo jeito?'},
+  {t:'Tudo faz música',h:'Seu coração faz tum-tum, a chuva faz plic-ploc, os passarinhos cantam. O mundo inteiro é cheio de sons, como uma grande música para Deus.',v:'Tudo quanto tem fôlego, louve ao SENHOR! Aleluia!',r:'Salmo 150:6',p:'Qual é o som que você mais gosta?',at:'Feche os olhos por um minuto e conte quantos sons diferentes você escuta.',sab:'Pitágoras, um sábio da Grécia antiga, descobriu que a música tem matemática: uma corda pela metade toca a mesma nota, só que mais fininha.',des:'Ponha a mão no peito: quantas batidas o seu coração dá em 10 segundos?'},
+  {t:'Quando a gente sente duas coisas',h:'Às vezes a gente quer brincar e também quer ficar quietinho. Ou fica bravo com quem a gente ama. Sentir coisas diferentes ao mesmo tempo é normal. O importante é não machucar ninguém.',v:'Quando irardes, não pequeis; o sol não se ponha sobre a vossa ira.',r:'Efésios 4:26',p:'Teve um momento hoje em que você ficou bravo? O que você fez?',at:'Desenhe duas carinhas: uma de como você estava de manhã e outra de agora.',sab:'Temos muitas emoções: alegria, tristeza, raiva, medo, nojo. Todas ajudam a gente de algum jeito.',des:'Consegue fazer cara de alegria e de medo ao mesmo tempo? Tente no espelho!'},
+  {t:'Quem cuida de mim',h:'Família, amigos, professores, a igreja: são as pessoas que formam um círculo de cuidado em volta de você. Quando você tem medo, é para elas que você corre.',v:'O amigo ama em todo tempo, e o irmão nasce para ajudar na angústia.',r:'Provérbios 17:17',p:'Quem são as pessoas do seu círculo?',at:'Desenhe um círculo grande e escreva dentro o nome das pessoas que cuidam de você.',sab:'Arquimedes descobriu que a volta de qualquer círculo é um pouco mais de 3 vezes a sua largura. Esse número se chama pi.',des:'Com um barbante, meça a volta de um copo. Quantas vezes a largura do copo cabe nela?'},
+  {t:'Coragem para começar',h:'Primeiro dia de aula, aprender a andar de bicicleta, mudar de casa. Coisas novas dão um friozinho na barriga. Deus promete ir junto em cada porta nova.',v:'Não temas nem desmaies, porque o SENHOR teu Deus será contigo onde quer que fores.',r:'Josué 1:9',p:'Qual coisa nova você tem vontade (ou medo) de fazer?',at:'Desenhe uma porta e, do outro lado, o que você quer encontrar.',sab:'Números primos são números especiais: só dá para dividir por 1 e por eles mesmos. O 2, o 3, o 5 e o 7 são primos.',des:'O 11 é primo? E o 12?'},
+  {t:'Quando estou cansado',h:'Tem dia que a gente fica muito cansado, com sono ou chateado. Até Jesus descansava! Quando estiver assim, pare, respire fundo e peça um abraço.',v:'Vinde a mim todos vós que estais cansados e sobrecarregados, e eu vos farei descansar.',r:'Mateus 11:28',p:'O que te ajuda quando você está cansado?',at:'Faça a respiração do balão: encha a barriga de ar contando até 4 e solte devagar contando até 6.',sab:'Crianças precisam dormir de 9 a 12 horas por noite para crescer e aprender bem.',des:'Quantas horas você dormiu esta noite?'},
+  {t:'Fazer o que é certo',h:'Uma bússola mostra o caminho. A nossa bússola é simples: falar a verdade, cuidar dos outros e respeitar a Deus. Jesus ensinou: trate os outros como você gostaria de ser tratado.',v:'Tudo o que quiserdes que os outros vos façam, fazei-lhes vós também assim.',r:'Mateus 7:12',p:'Como você gostaria que te tratassem hoje? Você tratou alguém assim?',at:'Faça uma boa ação secreta hoje: ajude alguém sem contar para ninguém.',sab:'A agulha da bússola aponta sempre para o norte por causa do ímã gigante que é a Terra.',des:'De que lado o sol nasce?'},
+  {t:'Todos ligados',h:'Somos como os fios de uma rede: o que eu faço chega no outro. Quando um amigo está triste, a gente ajuda a carregar a tristeza dele.',v:'Levai as cargas uns dos outros, e assim cumprireis a lei de Cristo.',r:'Gálatas 6:2',p:'Quem você pode ajudar esta semana?',at:'Pegue três barbantes e faça uma trança. Viu como juntos ficam mais fortes?',sab:'Uma trança de três fios aguenta muito mais peso do que três fios soltos.',des:'Consegue fazer uma trança com quatro fios?'},
+  {t:'Medo do escuro',h:'Todo mundo tem medo de alguma coisa: do escuro, de errar, de ficar sozinho. Ter medo não é feio. A Bíblia ensina a contar para Deus o que nos assusta, e também para um adulto de confiança.',v:'No dia em que eu tiver medo, eu confiarei em ti.',r:'Salmo 56:3',p:'Do que você tem medo? Já contou para alguém?',at:'Brinque de fazer sombras com uma lanterna na parede: o escuro fica menos assustador quando a gente acende a luz.',sab:'A sombra aparece quando alguma coisa fica na frente da luz. Sem luz, não existe sombra!',des:'Por que a sua sombra fica comprida no fim da tarde?'},
+  {t:'Para onde vamos',h:'Às vezes alguém que a gente ama morre, até um bichinho de estimação. Dá muita saudade. Jesus prometeu que na casa do Pai tem lugar para todos.',v:'Na casa de meu Pai há muitas moradas; vou para vos preparar lugar.',r:'João 14:2',p:'De quem você sente saudade?',at:'Desenhe uma lembrança feliz com alguém de quem você sente falta.',sab:'As folhas que caem das árvores viram adubo e ajudam novas plantas a nascer.',des:'Pergunte a alguém da família: qual é a lembrança mais bonita que ele tem?'},
+  {t:'Deus conta as estrelas',h:'Você já tentou contar as estrelas? São tantas que ninguém consegue! Mas a Bíblia diz que Deus conhece cada uma pelo nome. E conhece você também.',v:'Ele conta o número das estrelas; chama todas elas pelos seus nomes.',r:'Salmo 147:4',p:'Qual é o seu número preferido? Por quê?',at:'À noite, olhe para o céu e tente contar as estrelas de um pedacinho dele.',sab:'Só na nossa galáxia, a Via Láctea, existem centenas de bilhões de estrelas.',des:'Quantos dias tem uma semana? E quantas semanas tem um ano?'}
+ ],
+ /* Como você está hoje? [sentimento, palavra, versículo, referência] */
+ humores:[
+  ['Feliz','Que bom! Agradeça a Deus por uma coisa boa de hoje e conte para alguém.','Este é o dia em que o SENHOR agiu; alegremos e enchamos de alegria nele.','Salmo 118:24'],
+  ['Triste','Tudo bem ficar triste. Conte para alguém da sua família o que aconteceu e peça um abraço.','Benditos são os que choram, porque eles serão consolados.','Mateus 5:4'],
+  ['Bravo','Respire fundo três vezes antes de falar. Depois, conte o que te deixou bravo, sem gritar.','Quando irardes, não pequeis; o sol não se ponha sobre a vossa ira.','Efésios 4:26'],
+  ['Com medo','Deus está com você. Conte o seu medo para um adulto de confiança: medo dividido fica menor.','Não temas, porque eu estou contigo.','Isaías 41:10'],
+  ['Cansado','Seu corpo está pedindo descanso. Que tal deitar um pouco, beber água ou dormir mais cedo hoje?','Eu deitarei, e dormirei em paz; porque só tu, SENHOR, me fazes descansar seguro.','Salmo 4:8'],
+  ['Com saudade','Saudade é o amor que ficou. Desenhe ou escreva sobre quem você sente falta.','Na casa de meu Pai há muitas moradas.','João 14:2']
+ ],
+ jornada:[
+  ['Brincar de verdade','Todo dia','Uma hora por dia correndo, pulando, dançando ou jogando bola. Brincar é o exercício das crianças!','Jesus crescia em sabedoria, em estatura, e em graça. Lucas 2:52'],
+  ['Dormir cedo','Toda noite','Desligue as telas antes de dormir e durma de 9 a 12 horas. É dormindo que o corpo cresce.','Eu deitarei, e dormirei em paz. Salmo 4:8'],
+  ['Água e frutas','Todo dia','Beba água várias vezes ao dia e coma frutas e verduras coloridas. Seu corpo é um presente de Deus.','Eu te louvarei porque de um jeito assombroso e maravilhoso eu fui feito. Salmo 139:14'],
+  ['Oração antes de dormir','Toda noite','Agradeça por três coisas do dia e peça por alguém que você ama.','Deixai vir as crianças a mim, e não as impeçais. Marcos 10:14']
+ ],
+ metas:{agua:6,sono:[9,12],mov:60},
+ caderno:{
+  gratidao:['Hoje eu agradeço','Gratidão',['Hoje eu agradeço a Deus por...']],
+  legal:['Uma coisa legal de hoje','Alegria',['Uma coisa legal que aconteceu hoje foi...']],
+  dificil:['Uma coisa difícil','Coragem',['Uma coisa difícil de hoje foi...','Quem pode me ajudar com isso?']],
+  oracao:['Minha oração','Oração',['Querido Deus,']],
+  desenho:['Sobre o meu desenho','Imaginação',['Hoje eu desenhei...']]
+ },
+ /* Histórias da Bíblia para ler com um adulto: [título, capítulo] */
+ historias:[['A criação do mundo','GEN 1'],['A arca de Noé','GEN 7'],['José e seus irmãos','GEN 37'],['O bebê Moisés no rio','EXO 2'],['O mar que se abriu','EXO 14'],['Davi e Golias','1SA 17'],['Daniel e os leões','DAN 6'],['Jonas e o grande peixe','JON 1'],['O nascimento de Jesus','LUK 2'],['Jesus acalma a tempestade','MRK 4'],['O bom samaritano','LUK 10'],['Zaqueu sobe na árvore','LUK 19']]
+};

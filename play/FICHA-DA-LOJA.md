@@ -18,6 +18,9 @@ Fé, filosofia e cuidado com o corpo. Um passo por dia, com a Bíblia na mão.
 ```
 Divino Saber é o app da Sociedade do Divino Saber (SDS). Ele une a Bíblia, grandes pensadores e matemáticos e o cuidado com o corpo, em linguagem simples, para o dia a dia de quem quer crescer por inteiro: mente, corpo e espírito.
 
+UM CAMINHO PARA CADA IDADE E CADA MOMENTO
+Na abertura, um questionário rápido escolhe a sua versão (infantil, jovem ou adulto) e a sua camada de profundidade: Neófito, para quem está começando; Acólito, para quem já caminha; Sábio, para quem quer as conexões com filosofia, matemática e teologia e as fontes para estudar.
+
 TODO DIA, UMA PÁGINA NOVA
 Cada dia abre um dos 12 conceitos do Open Codex, como "Tudo vibra", "Dividido por dentro" ou "No limite". Você recebe um versículo, uma reflexão com os pés no chão e uma pergunta para levar com você. Gostou? Compartilhe a palavra do dia no WhatsApp ou nas redes com um toque.
 
@@ -79,7 +82,7 @@ Este app é um apoio para a sua caminhada e não substitui acompanhamento médic
 - Compartilha localização: Não. Compras digitais: Não.
 - Resultado esperado: classificação Livre.
 
-**Público-alvo:** marque as faixas 13 a 15, 16 a 17 e 18 ou mais. Não marque faixas abaixo de 13 anos (isso exigiria seguir o programa Famílias). Quando perguntar se o app pode atrair crianças sem querer: Não.
+**Público-alvo:** com a versão infantil, marque as faixas a partir de 6 anos (6 a 8, 9 a 12, 13 a 15, 16 a 17, 18 ou mais). Isso coloca o app no **programa Famílias** do Google Play: o app precisa seguir a política de Famílias (já segue: sem anúncios, sem coleta de dados, sem compras, sem links para redes sociais). Na declaração, informe que o app não coleta dados de crianças e que a versão infantil foi feita para uso com adultos.
 
 **Segurança dos dados (Data safety):**
 - O app coleta ou compartilha algum dos tipos de dados exigidos? **Não.**

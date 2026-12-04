@@ -15,26 +15,12 @@
 </header>
 
 <main>
-<section class="view" id="v-hoje">
-  <p class="date" id="today" style="margin:0 4px 10px"></p>
-  <div class="hero" id="hero"></div>
-  <div class="card"><p class="lbl"><b>Palavra do dia</b> <span id="h-ref"></span></p><div id="h-verse"></div>
-    <div class="btns"><button class="btn" id="share-verse">Compartilhar</button><button class="btn ghost speak" id="speak-verse">Ouvir</button></div></div>
-  <div class="card" id="quiz"></div>
-  <div class="card" id="constancia"></div>
-  <div class="card">
-    <p class="lbl"><b>Orientação</b> Antes de pegar o celular</p>
-    <p class="verse" style="font-size:19px">Hoje vou tentar falar a verdade, cuidar de alguém e respeitar o que é sagrado.</p>
-    <button class="btn ghost" id="orient">Começar o dia assim</button>
-  </div>
-  <div class="card"><p class="lbl"><b>Mente</b> Pensador do dia</p><div id="h-thinker"></div></div>
-  <div class="card" id="h-plano"></div>
-</section>
+<section class="view" id="v-hoje"><div id="hoje-c"></div></section>
 
 <section class="view" id="v-biblia"><div id="biblia"></div></section>
 
 <section class="view" id="v-mente">
-  <div class="sec"><h1>Mente</h1><p>Pensadores e matemáticos que ajudam a entender a fé. Um por dia, em poucos minutos de leitura.</p>
+  <div class="sec"><h1 id="mente-t">Mente</h1><p id="mente-d">Pensadores e matemáticos que ajudam a entender a fé. Um por dia, em poucos minutos de leitura.</p>
   <div class="bar"><i id="prog"></i></div><p class="note" id="prog-t"></p></div>
   <div id="cycle"></div>
   <div id="thinkers"></div>
@@ -54,15 +40,11 @@
   </div>
   <div class="sec"><h2>Para todo mundo</h2></div>
   <div id="practices"></div>
-  <div class="card safety">
-    <p class="lbl"><b>Cuidado</b> Quando o peso é grande demais</p>
-    <p style="margin:0">Este app ajuda, mas não substitui gente de verdade. Se você pensa em se machucar ou não vê saída, fale agora com alguém.</p>
-    <p style="margin:10px 0 0"><a href="tel:188"><strong>CVV: 188</strong></a> (24h, de graça) · <a href="tel:192"><strong>SAMU: 192</strong></a></p>
-  </div>
+  <div class="card safety" id="safety"></div>
 </section>
 
 <section class="view" id="v-diario">
-  <div class="sec"><h1>Diário</h1><p>Escrever ajuda a organizar a cabeça e o coração. Só você lê o que está aqui.</p></div>
+  <div class="sec"><h1 id="diario-t">Diário</h1><p id="diario-d">Escrever ajuda a organizar a cabeça e o coração. Só você lê o que está aqui.</p></div>
   <div class="card">
     <label class="f" for="ex" style="margin-top:0">Exercício</label>
     <select id="ex"></select>

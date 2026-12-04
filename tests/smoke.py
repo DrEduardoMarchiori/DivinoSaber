@@ -1,60 +1,119 @@
-import sys,json
+"""Teste de fumaça do Divino Saber: percorre a abertura, as três versões e todas as telas."""
+import os, sys
 from playwright.sync_api import sync_playwright
-U=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8768/index.html'
-import os;os.makedirs('test-shots',exist_ok=True);shots='test-shots/s' 
-fails=[]
-def ok(c,m):
-    if not c: fails.append(m)
+
+U = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8768/index.html'
+os.makedirs('test-shots', exist_ok=True)
+fails, errs = [], []
+
+
+def ok(cond, msg):
+    if not cond:
+        fails.append(msg)
+
+
+def abertura(pg, nome, idade, escolha):
+    """Responde a abertura. escolha: índice da opção marcada em todas as perguntas."""
+    ok(pg.is_visible('#onb'), f'abertura visível ({nome})')
+    pg.click('#ab-next')
+    pg.fill('#ab-nome', nome); pg.click('#ab-next')
+    pg.fill('#ab-idade', str(idade)); pg.click('#ab-next')
+    while pg.locator('[data-abopt]').count():
+        pg.click(f'[data-abopt="{escolha}"]')
+    pg.screenshot(path=f'test-shots/abertura-{nome}.png')
+    pg.click('#ab-next')
+    pg.click('#onb-fim')
+    ok(not pg.is_visible('#onb'), f'abertura fecha ({nome})')
+
+
 with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844})
-    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
-    pg.goto(U);pg.wait_for_timeout(800)
-    ok(pg.is_visible('#onb'),'onboarding visível')
-    pg.screenshot(path=shots+'1-onb.png')
-    for _ in range(3): pg.click('#onb-next')
-    pg.click('#onb-fim');ok(not pg.is_visible('#onb'),'onboarding fecha')
-    pg.screenshot(path=shots+'2-hoje.png')
-    # teste do mapa
+    b = p.chromium.launch()
+
+    # ---------- ADULTO, camada sábio ----------
+    pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+    pg.goto(U); pg.wait_for_timeout(800)
+    pg.click('#ab-next'); pg.fill('#ab-nome', 'Ana'); pg.click('#ab-next'); pg.fill('#ab-idade', '34'); pg.click('#ab-next')
+    for k in [2, 2, 2]:
+        pg.click(f'[data-abopt="{k}"]')
+    pg.click('#onb .opt:has-text("René Descartes")'); pg.click('[data-abopt="2"]'); pg.click('#onb .opt:has-text("Agostinho")')
+    ok('Sábio' in pg.inner_text('#onb'), 'pontuação máxima dá camada Sábio')
+    ok('Adulto' in pg.inner_text('#onb'), '34 anos dá versão Adulto')
+    pg.click('#ab-next'); pg.click('#onb-fim')
+    ok('Ana' in pg.inner_text('#hoje-c'), 'saudação com o nome')
+    ok('Para estudar' in pg.inner_text('#hoje-c'), 'Sábio vê as fontes no Hoje')
+    pg.screenshot(path='test-shots/adulto-hoje.png', full_page=True)
     pg.click('#q-start')
-    for _ in range(7): pg.click('.opt >> nth=0')
-    ok(pg.locator('#quiz h2').count()==1,'resultado do teste')
-    ok(pg.inner_text('#streak-chip').startswith('1'),'constância marcou')
-    # bíblia
-    pg.click('[data-tab=biblia]');pg.wait_for_timeout(300)
-    ok(pg.locator('.books button').count()==66,'66 livros')
-    pg.click('[data-go=livro-JHN]');pg.click('[data-go=ler-JHN-3]');pg.wait_for_timeout(400)
-    ok('Deus amou' in pg.inner_text('#biblia'),'João 3 carregou')
-    pg.click('.vs[data-v="16"]');ok(pg.is_visible('#selbar'),'barra de seleção')
-    pg.screenshot(path=shots+'3-leitor.png')
-    pg.click('#sel-clear');pg.click('text=Próximo ›');pg.wait_for_timeout(300);ok('João 4' in pg.inner_text('#biblia h1'),'próximo capítulo')
-    pg.go_back();pg.wait_for_timeout(300);ok('João 3' in pg.inner_text('#biblia h1'),'voltar histórico')
-    # planos: validar todas as referências
-    pg.goto(U+'#planos');pg.wait_for_timeout(500)
-    bad=pg.evaluate("""async()=>{const out=[];for(const p of SDS.PLANOS)for(const d of p.dias){const m=/^([1-3]?[A-Z]{2,3})\\s+(\\d+):(\\d+)-?(\\d+)?$/.exec(d[0]);if(!m){out.push(d[0]);continue}
-      const r=await fetch('biblia/'+m[1]+'.json');if(!r.ok){out.push(d[0]);continue}const j=await r.json();const c=j[+m[2]-1];if(!c||!c[+(m[4]||m[3])-1])out.push(d[0])}return out}""")
-    ok(bad==[],'refs dos planos inválidas: '+str(bad))
-    pg.click('[data-go=plano-ansiedade]');pg.click('[data-pstart=ansiedade]');pg.wait_for_timeout(500)
-    ok('Filipenses' in pg.inner_text('#biblia'),'plano mostra referência')
-    pg.click('[data-pdia="ansiedade:0"]');ok(pg.locator('.ok').count()>=1,'dia marcado')
-    pg.screenshot(path=shots+'4-plano.png',full_page=False)
+    for _ in range(7):
+        pg.click('.opt >> nth=0')
+    ok(pg.locator('#quiz h2').count() == 1, 'resultado do teste do Mapa')
+    ok(pg.inner_text('#streak-chip').startswith('1'), 'constância marcou')
+    # Bíblia
+    pg.click('[data-tab=biblia]'); pg.wait_for_timeout(300)
+    ok(pg.locator('[data-go^=livro-]').count() == 66, '66 livros')
+    pg.click('[data-go=livro-JHN]'); pg.click('[data-go=ler-JHN-3]'); pg.wait_for_timeout(400)
+    ok('Deus amou' in pg.inner_text('#biblia'), 'João 3 carregou')
+    pg.click('.vs[data-v="16"]'); ok(pg.is_visible('#selbar'), 'barra de seleção')
+    pg.click('#sel-clear'); pg.click('text=Próximo ›'); pg.wait_for_timeout(300)
+    ok('João 4' in pg.inner_text('#biblia h1'), 'próximo capítulo')
+    pg.go_back(); pg.wait_for_timeout(300); ok('João 3' in pg.inner_text('#biblia h1'), 'voltar histórico')
+    # planos: todas as referências existem
+    pg.goto(U + '#planos'); pg.wait_for_timeout(500)
+    bad = pg.evaluate("""async()=>{const out=[];const refs=[];SDS.PLANOS.forEach(p=>p.dias.forEach(d=>refs.push(d[0])));SDS.INFANTIL.historias.forEach(h=>refs.push(h[1]));
+      for(const r of refs){const m=/^([1-3]?[A-Z]{2,3})\\s+(\\d+)(?::(\\d+)-?(\\d+)?)?$/.exec(r);if(!m){out.push(r);continue}
+      const f=await fetch('biblia/'+m[1]+'.json');if(!f.ok){out.push(r);continue}const j=await f.json();const c=j[+m[2]-1];
+      if(!c||(m[3]&&!c[+(m[4]||m[3])-1]))out.push(r)}return out}""")
+    ok(bad == [], 'referências inválidas: ' + str(bad))
+    pg.click('[data-go=plano-ansiedade]'); pg.click('[data-pstart=ansiedade]'); pg.wait_for_timeout(500)
+    pg.click('[data-pdia="ansiedade:0"]'); ok(pg.locator('.ok').count() >= 1, 'dia do plano marcado')
     # mente
-    pg.click('[data-tab=mente]');n=pg.locator('[data-study]').count();ok(n==12,'12 pensadores')
+    pg.click('[data-tab=mente]'); ok(pg.locator('[data-study]').count() == 12, '12 pensadores')
+    ok('Para estudar' in pg.inner_text('#thinkers'), 'Sábio vê fontes na Mente')
     # corpo
-    pg.click('[data-tab=corpo]');pg.fill('#idade','34');pg.click('[data-gen=Homem]');pg.click('#perfil-save')
-    for _ in range(3): pg.click('[data-hab="agua:1"]')
-    ok('3' in pg.inner_text('#habitos output >> nth=0'),'água registrada')
-    pg.screenshot(path=shots+'5-corpo.png',full_page=True)
+    pg.click('[data-tab=corpo]'); pg.click('[data-gen=Mulher]'); pg.click('#perfil-save')
+    ok('Meio da caminhada' in pg.inner_text('#perfil'), 'jornada pela idade da abertura')
+    for _ in range(3):
+        pg.click('[data-hab="agua:1"]')
+    ok('3' in pg.inner_text('#habitos output >> nth=0'), 'água registrada')
     # diário
-    pg.click('[data-tab=diario]');pg.fill('#q0','teste');pg.click('#save');ok(pg.locator('.entry').count()==1,'diário salvou')
-    pg.click('[data-del] >> nth=0');pg.click('[data-delok]');ok(pg.locator('.entry').count()==0,'apagar com confirmação')
-    # ajustes
-    pg.click('[aria-label=Ajustes]');pg.click('[data-aj="tema:dark"]');ok(pg.evaluate("document.documentElement.dataset.theme")=='dark','tema escuro')
-    pg.click('[data-aj="zoom:115"]');pg.screenshot(path=shots+'6-ajustes.png',full_page=True)
-    pg.click('#lemb-sw');pg.wait_for_timeout(300)
-    # persistência
-    pg.reload();pg.wait_for_timeout(600);ok(not pg.is_visible('#onb'),'onboarding não repete')
-    ok(pg.evaluate("JSON.parse(localStorage.getItem('sds-pos')).b")=='JHN','posição de leitura salva')
-    pg.goto(U+'#hoje');pg.wait_for_timeout(300);ok('Quando a ansiedade' in pg.inner_text('#h-plano'),'plano ativo no Hoje')
-    pg.click('[aria-label=Ajustes]');pg.click('#apagar');pg.click('#apagar-ok');pg.wait_for_timeout(800);ok(pg.is_visible('#onb'),'apagar tudo reinicia')
-    print('ERROS JS:',errs);print('FALHAS:',fails)
+    pg.click('[data-tab=diario]'); pg.fill('#q0', 'teste'); pg.click('#save'); ok(pg.locator('.entry').count() == 1, 'diário salvou')
+    pg.click('[data-del] >> nth=0'); pg.click('[data-delok]'); ok(pg.locator('.entry').count() == 0, 'apagar com confirmação')
+    # ajustes: mudar camada e tema
+    pg.click('[aria-label=Ajustes]'); pg.click('[data-aj="camada:neofito"]')
+    pg.click('[data-aj="tema:dark"]'); ok(pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'tema escuro')
+    pg.goto(U + '#hoje'); pg.wait_for_timeout(300); ok('Para estudar' not in pg.inner_text('#hoje-c'), 'Neófito não vê as fontes')
+    pg.reload(); pg.wait_for_timeout(600); ok(not pg.is_visible('#onb'), 'abertura não repete')
+    pg.click('[aria-label=Ajustes]'); pg.click('#apagar'); pg.click('#apagar-ok'); pg.wait_for_timeout(800)
+    ok(pg.is_visible('#onb'), 'apagar tudo volta para a abertura')
+
+    # ---------- INFANTIL ----------
+    pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(U); pg.wait_for_timeout(800)
+    abertura(pg, 'Lia', 8, 1)
+    ok(pg.locator('#quiz').count() == 0, 'infantil não tem o teste do Mapa')
+    ok('Para conversar' in pg.inner_text('#hoje-c'), 'infantil tem a pergunta para a família')
+    ok('Você sabia' in pg.inner_text('#hoje-c'), 'infantil acólito vê a curiosidade')
+    pg.click('[data-humor="3"]'); ok('Disque 100' in pg.inner_text('#humor'), 'medo mostra ajuda')
+    pg.screenshot(path='test-shots/infantil-hoje.png', full_page=True)
+    ok(pg.inner_text('[data-tab=mente]').strip().endswith('Saber'), 'aba Saber')
+    pg.click('[data-tab=mente]'); ok(pg.locator('[data-study]').count() == 12, '12 curiosidades')
+    pg.click('[data-tab=corpo]'); ok('Corpo de criança' in pg.inner_text('#perfil'), 'jornada infantil')
+    ok('Disque 100' in pg.inner_text('#safety'), 'ajuda para crianças no Corpo')
+    pg.click('[data-tab=diario]'); ok('Meu caderno' in pg.inner_text('#diario-t'), 'caderno infantil')
+    pg.click('[data-tab=biblia]'); pg.wait_for_timeout(300); ok('Davi e Golias' in pg.inner_text('#biblia'), 'histórias da Bíblia')
+
+    # ---------- JOVEM ----------
+    pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(U); pg.wait_for_timeout(800)
+    abertura(pg, 'Leo', 15, 0)
+    ok(pg.locator('#quiz').count() == 1, 'jovem tem o teste do Mapa')
+    ok('Na camada Acólito' in pg.inner_text('#hoje-c'), 'jovem neófito vê o convite para aprofundar')
+    pg.click('[data-tab=corpo]'); pg.click('[data-gen=Homem]'); pg.click('#perfil-save')
+    ok('Juventude' in pg.inner_text('#perfil'), 'jornada da juventude')
+
+    print('ERROS JS:', errs)
+    print('FALHAS:', fails)
     sys.exit(1 if errs or fails else 0)

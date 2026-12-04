@@ -1,6 +1,6 @@
 /* Divino Saber · lógica do app. O conteúdo fica em conteudo.js */
 {
-const VERSAO='0.3.0';
+const VERSAO='0.4.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -26,8 +26,14 @@ const C=SDS.CONCEITOS;
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Sem espaço para guardar no celular')}};
 const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),ciclos:lsGet('sds-ciclos',0),perfil:lsGet('sds-perfil',null),mapa:lsGet('sds-mapa',null),
- dias:lsGet('sds-dias',[]),hab:lsGet('sds-hab',{}),pos:lsGet('sds-pos',null),planos:lsGet('sds-planos',{}),aj:lsGet('sds-ajustes',{zoom:100,tema:'auto',lembrete:false,hora:'07:30'}),onb:lsGet('sds-onb',false)};
-lsSet('sds-versao',3);
+ dias:lsGet('sds-dias',[]),hab:lsGet('sds-hab',{}),pos:lsGet('sds-pos',null),planos:lsGet('sds-planos',{}),aj:lsGet('sds-ajustes',{zoom:100,tema:'auto',lembrete:false,hora:'07:30'}),abertura:lsGet('sds-abertura',false),humor:lsGet('sds-humor',null),progk:lsGet('sds-progk',{})};
+lsSet('sds-versao',4);
+const CAMS=['neofito','acolito','sabio'];
+const versaoPorIdade=i=>i<=12?'infantil':i<=17?'jovem':'adulto';
+const VER=()=>(S.perfil&&S.perfil.versao)||'adulto';const KID=()=>VER()=='infantil';
+const CAMI=()=>Math.max(0,CAMS.indexOf((S.perfil&&S.perfil.camada)||'neofito'));
+const nomeCam=i=>SDS.CAMADAS[i].nome;
+const salvarPerfil=()=>lsSet('sds-perfil',S.perfil);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
 window.addEventListener('error',e=>{console.error(e.error||e.message);toast('Algo não saiu como esperado. Tente de novo.')});
 window.addEventListener('unhandledrejection',e=>{console.error(e.reason)});
@@ -78,33 +84,65 @@ function sequencia(){const set=new Set(S.dias);let n=0,d=new Date();if(!set.has(
 function marcarDia(){const k=hoje();if(S.dias.includes(k))return;S.dias.push(k);if(S.dias.length>800)S.dias=S.dias.slice(-800);lsSet('sds-dias',S.dias);
  const n=sequencia();if(MARCOS.includes(n))toast(n==40?'40 dias seguidos! Como os 40 dias no deserto: você atravessou.':`${n} dias seguidos! Que bela constância.`);renderConstancia()}
 function renderConstancia(){const n=sequencia(),set=new Set(S.dias);const prox=MARCOS.find(m=>m>n)||n+1;
- $('#streak-chip').textContent=n?`${n} ${n>1?'dias':'dia'}`:'';
+ $('#streak-chip').textContent=n?`${n} ${n>1?'dias':'dia'}`:'';if(!$('#constancia'))return;
  let dots='';for(let i=6;i>=0;i--){const d=addDias(new Date(),-i);dots+=`<i class="${set.has(ymd(d))?'on':''}">${'DSTQQSS'[d.getDay()]}</i>`}
- $('#constancia').innerHTML=`<p class="lbl"><b>Constância</b> Um passo por dia</p><div class="row"><div><span class="big">${n}</span> <span>${n==1?'dia seguido':'dias seguidos'}</span></div></div><div class="dots" aria-label="Últimos 7 dias">${dots}</div><p class="note">${n?`Faltam ${prox-n} para o marco de ${prox} dias.`:'Leia a palavra, ore, escreva ou cuide do corpo: qualquer passo conta para o dia.'}</p>`}
+ $('#constancia').innerHTML=`<p class="lbl"><b>Constância</b> Um passo por dia</p><div class="row"><div><span class="big">${n}</span> <span>${n==1?'dia seguido':'dias seguidos'}</span></div></div><div class="dots" aria-label="Últimos 7 dias">${dots}</div><p class="note">${n?`Faltam ${prox-n} para o marco de ${prox} dias.`:(KID()?'Ouça a palavra, faça a atividade ou escreva no caderno: tudo conta!':'Leia a palavra, ore, escreva ou cuide do corpo: qualquer passo conta para o dia.')}</p>`}
 
 /* ---------- navegação ---------- */
 const TABS=[['hoje','Hoje',1],['biblia','Bíblia',12],['mente','Mente',11],['corpo','Corpo',4],['diario','Diário',8]];
-$('#tabs').innerHTML=TABS.map(([k,l,s])=>`<button data-tab="${k}">${SV(SIG[s])}${l}</button>`).join('');
+function renderTabs(){const nomes=KID()?{mente:'Saber',diario:'Caderno'}:{};$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}">${SV(SIG[i])}${nomes[k]||l}</button>`).join('')}
 function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];return[['hoje','mente','corpo','diario','ajustes'].includes(h)?h:'hoje',h]}
 function show(){const [v,h]=rota();stopSpeak();limparSel();
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
  document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab==v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='hoje'){renderPlanoHoje();renderConstancia()}
+ if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
  window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);
 const ir=h=>{if(location.hash=='#'+h)show();else location.hash=h};
 
 /* ---------- Hoje ---------- */
-$('#today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
-$('#hero').innerHTML=`<div><small>${C[D.c].n} · ${D.c+1} de 12</small><h1>${esc(D.tit)}</h1><p>${esc(D.exp)}</p></div><div class="sg">${ICON(D.c)}</div>`;
-let versoHoje=D.v,refHoje=D.refTxt||'';
-function renderVerso(){$('#h-ref').textContent=refHoje;$('#h-verse').innerHTML=`<p class="verse">“${esc(versoHoje||'...')}”</p><div class="lens"><strong>Na prática.</strong> ${esc(D.l)}</div><p class="q">${esc(D.p)}</p>`}
-renderVerso();
-if(D.ref){pBiblia.then(()=>refText(D.ref)).then(t=>{versoHoje=t;refHoje=refLabel(D.ref);renderVerso()}).catch(()=>{})}
-const textoHoje=()=>`“${versoHoje}”\n(${refHoje})\n\n${D.l}\n\n${D.p}${ASSIN}`;
-const pd=PENS[doyOf(new Date())%PENS.length];
-$('#h-thinker').innerHTML=`<div class="row"><div class="ico" aria-hidden="true">${ICON(pd.c%12)}</div><div><h3>${esc(pd.w)}</h3><p class="ref">${esc(pd.d)}</p></div></div><p style="margin:10px 0 0">${esc(pd.i)}</p><p style="margin:12px 0 0"><button class="btn ghost" data-go="mente">Ver todos os pensadores</button></p>`;
-function renderPlanoHoje(){const ativo=SDS.PLANOS.find(p=>S.planos[p.id]&&!planoFeito(p));const el=$('#h-plano');
+let versoHoje='',refHoje='',falaHoje='',textoHoje='';
+const saud=()=>{const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
+function renderHoje(){const el=$('#hoje-c'),nome=S.perfil&&S.perfil.nome?`, ${esc(S.perfil.nome)}`:'',data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const cam=CAMI(),k=doyOf(new Date());
+ if(KID()){const x=SDS.INFANTIL.conceitos[D.c];versoHoje=x.v;refHoje=x.r;falaHoje=`${x.t}. ${x.h} ${x.r}: ${x.v}. ${x.p}`;textoHoje=`“${x.v}”\n(${x.r})\n\n${x.p}${ASSIN}`;
+  const hist=SDS.INFANTIL.historias[k%SDS.INFANTIL.historias.length];const [hb,hc]=hist[1].split(' ');
+  el.innerHTML=`<p class="date" style="margin:0 4px 10px">${saud()}${nome}! Hoje é ${data}.</p>
+  <div class="hero"><div><small>História do dia</small><h1>${esc(x.t)}</h1><p>${esc(x.h)}</p></div><div class="sg">${ICON(D.c)}</div></div>
+  <div class="card"><p class="lbl"><b>Palavra do dia</b> ${esc(x.r)}</p><p class="verse">“${esc(x.v)}”</p><div class="btns"><button class="btn" id="speak-verse">Ouvir</button><button class="btn ghost" id="share-verse">Compartilhar</button></div></div>
+  <div class="card"><p class="lbl"><b>Para conversar</b> com a família</p><h3>${esc(x.p)}</h3><p class="q">Atividade</p><p style="margin:4px 0 0">${esc(x.at)}</p></div>
+  ${cam>=1?`<div class="card"><p class="lbl"><b>Você sabia?</b></p><p style="margin:0">${esc(x.sab)}</p>${cam>=2?`<p class="q">Desafio</p><p style="margin:4px 0 0">${esc(x.des)}</p>`:''}</div>`:''}
+  <div class="card" id="humor"></div>
+  <div class="card" id="constancia"></div>
+  <div class="card"><p class="lbl"><b>Bíblia</b> História para ler com um adulto</p><h3>${esc(hist[0])}</h3><div class="btns"><button class="btn ghost" data-go="ler-${hb}-${hc}">Ler a história</button></div></div>
+  <div class="card"><p class="lbl"><b>Meu jeito de viver</b></p><p class="verse" style="font-size:19px">Hoje eu vou falar a verdade, ajudar alguém e lembrar de Deus.</p><button class="btn ghost" id="orient">Combinado!</button></div>`;
+  renderHumor()}
+ else{versoHoje=D.v||'';refHoje=D.refTxt||'';
+  el.innerHTML=`<p class="date" style="margin:0 4px 10px">${saud()}${nome}. ${data}.</p>
+  <div class="hero"><div><small>${C[D.c].n} · ${D.c+1} de 12</small><h1>${esc(D.tit)}</h1><p>${esc(D.exp)}</p></div><div class="sg">${ICON(D.c)}</div></div>
+  <div class="card"><p class="lbl"><b>Palavra do dia</b> <span id="h-ref"></span></p><div id="h-verse"></div>
+   <div class="btns"><button class="btn" id="share-verse">Compartilhar</button><button class="btn ghost speak" id="speak-verse">Ouvir</button></div></div>
+  ${fundoHTML(D.c,cam,true)}
+  <div class="card" id="quiz"></div>
+  <div class="card" id="constancia"></div>
+  <div class="card"><p class="lbl"><b>Orientação</b> Antes de pegar o celular</p><p class="verse" style="font-size:19px">Hoje vou tentar falar a verdade, cuidar de alguém e respeitar o que é sagrado.</p><button class="btn ghost" id="orient">Começar o dia assim</button></div>
+  <div class="card"><p class="lbl"><b>Mente</b> Pensador do dia</p><div id="h-thinker"></div></div>
+  <div class="card" id="h-plano"></div>`;
+  renderVerso();if(D.ref){refText(D.ref).then(t=>{versoHoje=t;refHoje=refLabel(D.ref);renderVerso()}).catch(()=>{})}
+  const pd=PENS[k%PENS.length];
+  $('#h-thinker').innerHTML=`<div class="row"><div class="ico" aria-hidden="true">${ICON(pd.c%12)}</div><div><h3>${esc(pd.w)}</h3><p class="ref">${esc(pd.d)}</p></div></div><p style="margin:10px 0 0">${esc(pd.i)}</p><p style="margin:12px 0 0"><button class="btn ghost" data-go="mente">Ver todos os pensadores</button></p>`;
+  renderQuiz();renderPlanoHoje()}
+ if(lsGet('sds-orient','')==new Date().toDateString()){const o=$('#orient');o.textContent=KID()?'Combinado feito!':'Dia começado com propósito';o.disabled=true}
+ renderConstancia()}
+function renderVerso(){falaHoje=`${refHoje}. ${versoHoje}. ${D.l} ${D.p}`;textoHoje=`“${versoHoje}”\n(${refHoje})\n\n${D.l}\n\n${D.p}${ASSIN}`;
+ $('#h-ref').textContent=refHoje;$('#h-verse').innerHTML=`<p class="verse">“${esc(versoHoje||'...')}”</p><div class="lens"><strong>Na prática.</strong> ${esc(D.l)}</div><p class="q">${esc(D.p)}</p>`}
+/* Ir mais fundo, conforme a camada */
+function fundoHTML(c,cam,teaser){const F=SDS.APROFUNDAR[c];if(!F)return'';
+ if(cam<1)return teaser?`<div class="card"><p class="lbl"><b>Ir mais fundo</b></p><p style="margin:0">Na camada Acólito, cada dia ganha o pensamento do Open Codex sobre o tema. Você pode mudar de camada em Ajustes ou ao completar o ciclo dos pensadores.</p></div>`:'';
+ return`<div class="card"><p class="lbl"><b>Ir mais fundo</b> Camada ${nomeCam(cam)}</p><p style="margin:0">${esc(F.a)}</p>${cam>=2?`<p class="q">Conexões</p><p style="margin:4px 0 0">${esc(F.s)}</p><p class="note"><strong>Para estudar:</strong> ${esc(F.f)}</p>`:''}</div>`}
+function renderHumor(){const H=SDS.INFANTIL.humores,el=$('#humor');if(!el)return;const sel=S.humor&&S.humor.d==hoje()?S.humor.i:null;
+ el.innerHTML=`<p class="lbl"><b>Coração</b> Como você está hoje?</p><div class="chips">${H.map((h,i)=>`<button class="chip" data-humor="${i}" aria-pressed="${sel===i}">${h[0]}</button>`).join('')}</div>${sel!=null?`<div class="lens"><p style="margin:0">${esc(H[sel][1])}</p><p class="verse" style="font-size:18px;margin:8px 0 0">“${esc(H[sel][2])}”</p><p class="ref" style="margin:4px 0 0">${esc(H[sel][3])}</p></div>${sel==1||sel==3?'<p class="note">Se alguém te machucar ou te deixar com medo, conte para um adulto de confiança. Também dá para ligar para o <a href="tel:100" style="color:var(--ver)">Disque 100</a>, de graça.</p>':''}`:''}`}
+function renderPlanoHoje(){const ativo=SDS.PLANOS.find(p=>S.planos[p.id]&&!planoFeito(p));const el=$('#h-plano');if(!el)return;
  if(ativo){const n=(S.planos[ativo.id].lidos||[]).length;const d=ativo.dias[Math.min(n,ativo.dias.length-1)];
   el.innerHTML=`<p class="lbl"><b>Plano de leitura</b> ${esc(ativo.titulo)} · dia ${n+1} de ${ativo.dias.length}</p><h3>${esc(d[1])}</h3><p class="ref">${esc(refLabel(d[0]))}</p><div class="btns"><button class="btn" data-go="plano-${ativo.id}">Continuar</button></div>`}
  else el.innerHTML=`<p class="lbl"><b>Bíblia</b> Planos de leitura</p><h3>Leia a Bíblia com um propósito</h3><p style="margin:8px 0 0">Planos curtos para momentos da vida: ansiedade, recomeço, luto e saudade.</p><div class="btns"><button class="btn ghost" data-go="planos">Ver planos</button></div>`}
@@ -116,7 +154,7 @@ function quizStart(){Q={i:0,sc:{},hist:[],ops:QS.map(q=>shuffle(q[1]))};renderQu
 function quizResult(){const pri=['borda','sombra','portal','fratura','trama','circulo'];
  const rank=pri.slice().sort((a,b)=>(Q.sc[b]||0)-(Q.sc[a]||0)||pri.indexOf(a)-pri.indexOf(b));
  S.mapa={a:rank[0],b:(Q.sc[rank[1]]||0)>=2?rank[1]:null,t:Date.now()};lsSet('sds-mapa',S.mapa);Q=null;marcarDia();renderQuiz()}
-function renderQuiz(){const el=$('#quiz');
+function renderQuiz(){const el=$('#quiz');if(!el)return;
  if(Q){const [q]=QS[Q.i];el.innerHTML=`<p class="lbl"><b>Mapa</b> Pergunta ${Q.i+1} de ${QS.length}</p><div class="bar"><i style="width:${Q.i/QS.length*100}%"></i></div><p class="qtext">${esc(q)}</p>${Q.ops[Q.i].map((o,k)=>`<button class="opt" data-opt="${k}">${esc(o[0])}</button>`).join('')}<div class="btns">${Q.i?'<button class="link" id="q-back">Voltar</button>':''}<button class="link" id="q-quit" style="margin-left:auto">Sair do teste</button></div>`;return}
  if(S.mapa&&AREAS[S.mapa.a]){const A=AREAS[S.mapa.a],B=S.mapa.b&&AREAS[S.mapa.b];
   const quando=new Date(S.mapa.t).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
@@ -144,6 +182,7 @@ async function renderBiblia(h){const el=$('#biblia');await pBiblia;
  if(aba=='ler'){const P=S.pos&&LIVRO[S.pos.b];
   if(P)html+=`<div class="card"><p class="lbl"><b>Continuar lendo</b></p><h3>${P.nome} ${S.pos.c}</h3><div class="btns"><button class="btn" data-go="ler-${P.code}-${S.pos.c}">Abrir</button></div></div>`;
   const grid=l=>`<div class="books">${l.map(b=>`<button data-go="livro-${b[0]}">${b[1]}</button>`).join('')}</div>`;
+  if(VER()!='adulto')html+=`<div class="sec"><h2>Histórias da Bíblia</h2><p>${KID()?'Para ler com um adulto.':'Grandes histórias para começar.'}</p></div><div class="books">${SDS.INFANTIL.historias.map(h=>{const [b,c]=h[1].split(' ');return`<button data-go="ler-${b}-${c}">${esc(h[0])}</button>`}).join('')}</div>`;
   html+=`<div class="sec"><h2>Antigo Testamento</h2></div>${grid(LIVROS.slice(0,39))}<div class="sec"><h2>Novo Testamento</h2></div>${grid(LIVROS.slice(39))}${credito}`}
  else{html+=SDS.PLANOS.map(p=>{const st=S.planos[p.id],n=st?(st.lidos||[]).length:0;return`<div class="card"><p class="lbl"><b>${p.dias.length} dias</b>${st?` ${n==p.dias.length?'Concluído':`dia ${n+1}`}`:''}</p><h3>${esc(p.titulo)}</h3><div class="bar"><i style="width:${n/p.dias.length*100}%"></i></div><div class="btns"><button class="btn ${st?'':'ghost'}" data-go="plano-${p.id}">${st?(n==p.dias.length?'Ver de novo':'Continuar'):'Começar'}</button></div></div>`}).join('')+
   '<div class="sec"><h2>Versículos do Codex</h2><p>As doze passagens ligadas aos conceitos do Open Codex.</p></div>'+
@@ -168,28 +207,35 @@ function renderPlano(id){const p=SDS.PLANOS.find(x=>x.id==id);if(!p)return ir('p
 const planoFeito=p=>(S.planos[p.id]?.lidos||[]).length>=p.dias.length;
 
 /* ---------- Mente ---------- */
-function renderMente(){const op=[...document.querySelectorAll('#thinkers details')].map(d=>d.open);const tot=PENS.length;const n=PENS.filter((x,i)=>S.prog[i]).length;
- $('#prog').style.width=(n/tot*100)+'%';$('#prog-t').textContent=`${n} de ${tot} estudados`+(S.ciclos?` · ${S.ciclos} ${S.ciclos>1?'ciclos completos':'ciclo completo'}`:'');
- $('#cycle').innerHTML=n==tot?`<div class="card seal"><div class="ico" aria-hidden="true">${ICON(11)}</div><h2>Ciclo completo</h2><p style="margin:8px 0 0">Você percorreu todos os pensadores e conceitos do Codex, do Zero aos Números. Como as estações, o caminho recomeça, e cada volta é mais funda que a anterior.</p><div class="btns" style="justify-content:center"><button class="btn" id="cycle-new">Começar novo ciclo</button><button class="btn ghost" id="cycle-share">Compartilhar</button></div></div>`:'';
- const hj=doyOf(new Date())%tot;
- $('#thinkers').innerHTML=PENS.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(x.c%12)}</div><div class="t"><h3>${esc(x.w)}</h3><span>${i+1} · ${esc(C[x.c%12].n)} · ${esc(x.d)}</span></div>${S.prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${esc(x.i)}</p><div class="lens"><strong>E o que isso tem a ver com a fé?</strong> ${esc(x.b)}</div><div class="btns"><button class="btn ${S.prog[i]?'ghost':''}" data-study="${i}">${S.prog[i]?'Desmarcar':'Marcar como estudado'}</button><button class="btn ghost speak" data-speakp="${i}">Ouvir</button></div></div></details>`).join('')}
+function subirCamadaHTML(){const c=CAMI();return c<2?`<p style="margin:10px 0 0">Você está pronto para a camada <strong>${nomeCam(c+1)}</strong>: ${esc(SDS.CAMADAS[c+1].desc)}</p><div class="btns" style="justify-content:center"><button class="btn" id="subir-camada">Subir para ${nomeCam(c+1)}</button></div>`:''}
+function renderMente(){const kid=KID();
+ $('#mente-t').textContent=kid?'Saber':'Mente';
+ $('#mente-d').textContent=kid?'Curiosidades e desafios para aprender brincando. Marque o que você já aprendeu.':'Pensadores e matemáticos que ajudam a entender a fé. Um por dia, em poucos minutos de leitura.';
+ const op=[...document.querySelectorAll('#thinkers details')].map(d=>d.open);
+ const lista=kid?SDS.INFANTIL.conceitos:PENS,prog=kid?S.progk:S.prog,tot=lista.length,n=lista.filter((x,i)=>prog[i]).length,hj=doyOf(new Date())%tot;
+ $('#prog').style.width=(n/tot*100)+'%';$('#prog-t').textContent=`${n} de ${tot} ${kid?'aprendidos':'estudados'}`+(S.ciclos?` · ${S.ciclos} ${S.ciclos>1?'ciclos completos':'ciclo completo'}`:'');
+ $('#cycle').innerHTML=n==tot?`<div class="card seal"><div class="ico" aria-hidden="true">${ICON(11)}</div><h2>Ciclo completo</h2><p style="margin:8px 0 0">${kid?'Você aprendeu todas as curiosidades! Que tal começar de novo e contar tudo para alguém da sua família?':'Você percorreu todos os pensadores e conceitos do Codex, do Zero aos Números. Como as estações, o caminho recomeça, e cada volta é mais funda que a anterior.'}</p>${subirCamadaHTML()}<div class="btns" style="justify-content:center"><button class="btn ${CAMI()<2?'ghost':''}" id="cycle-new">Começar novo ciclo</button><button class="btn ghost" id="cycle-share">Compartilhar</button></div></div>`:'';
+ if(kid){$('#thinkers').innerHTML=lista.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${esc(x.t)}</h3><span>Curiosidade ${i+1}</span></div>${prog[i]?'<span class="ok">Aprendi</span>':''}</summary><div class="in"><p>${esc(x.sab)}</p><div class="lens"><strong>Desafio:</strong> ${esc(x.des)}</div><div class="btns"><button class="btn ${prog[i]?'ghost':''}" data-study="${i}">${prog[i]?'Desmarcar':'Aprendi!'}</button><button class="btn ghost speak" data-speakk="${i}">Ouvir</button></div></div></details>`).join('');return}
+ const cam=CAMI();
+ $('#thinkers').innerHTML=PENS.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(x.c%12)}</div><div class="t"><h3>${esc(x.w)}</h3><span>${i+1} · ${esc(C[x.c%12].n)} · ${esc(x.d)}</span></div>${prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${esc(x.i)}</p><div class="lens"><strong>E o que isso tem a ver com a fé?</strong> ${esc(x.b)}</div>${i<12&&cam>=1?`<p class="q">Ir mais fundo</p><p style="margin:4px 0 0">${esc(SDS.APROFUNDAR[i].a)}</p>${cam>=2?`<p style="margin:10px 0 0">${esc(SDS.APROFUNDAR[i].s)}</p><p class="note"><strong>Para estudar:</strong> ${esc(SDS.APROFUNDAR[i].f)}</p>`:''}`:''}<div class="btns"><button class="btn ${prog[i]?'ghost':''}" data-study="${i}">${prog[i]?'Desmarcar':'Marcar como estudado'}</button><button class="btn ghost speak" data-speakp="${i}">Ouvir</button></div></div></details>`).join('')}
 
 /* ---------- Corpo ---------- */
 const faixa=id=>Math.max(0,SDS.FAIXAS.findIndex(f=>id>=f[0]&&id<=f[1]));
-function jornada(){const p=S.perfil;if(!p)return[];const f=faixa(p.idade);const l=SDS.JORNADAS[f].slice();const G=SDS.JORNADA_GENERO[p.genero];
+function jornada(){const p=S.perfil;if(!p)return[];if(KID())return SDS.INFANTIL.jornada;const f=faixa(p.idade);const l=SDS.JORNADAS[f].slice();const G=SDS.JORNADA_GENERO[p.genero];
  if(G)l.push(p.genero=='Mulher'?(p.idade>=45?G[1]:G[0]):(p.idade>=45?G[1]:p.idade>=18?G[0]:null));return l.filter(Boolean)}
 let editPerfil=false;
-function renderCorpo(){const p=S.perfil,el=$('#perfil');
- if(!p||editPerfil){el.innerHTML=`<p class="lbl"><b>Sua jornada</b> Leva 10 segundos</p><h2>Conte um pouco sobre você</h2><p style="margin:8px 0 0">Corpo e espírito andam juntos. A sua idade e o seu momento de vida guiam as práticas e as metas que aparecem para você.</p>
-  <label class="f" for="idade">Sua idade</label><input type="number" id="idade" inputmode="numeric" min="13" max="120" value="${p?esc(p.idade):''}">
-  <p style="margin:12px 0 6px;font-size:14px;color:var(--mute)">Você é</p><div class="chips">${['Mulher','Homem','Prefiro não dizer'].map(g=>`<button class="chip" data-gen="${g}" aria-pressed="${!!(p&&p.genero==g)}">${g}</button>`).join('')}</div>
-  <div class="btns"><button class="btn" id="perfil-save">Montar minha jornada</button>${p?'<button class="link" id="perfil-cancel">Cancelar</button>':''}</div><p class="note">Fica guardado só neste celular.</p>`;$('#jornada').innerHTML='';renderHabitos();return}
- const f=SDS.FAIXAS[faixa(p.idade)];
- el.innerHTML=`<p class="lbl"><b>Sua jornada</b> ${f[3]}${p.genero!='Prefiro não dizer'?' · '+p.genero:''}</p><h2>${f[2]}</h2><p style="margin:8px 0 0">Práticas escolhidas para o seu momento. Cada uma vem com uma palavra para lembrar que cuidar do corpo também é oração.</p><div class="btns"><button class="link" id="perfil-edit">Alterar idade ou gênero</button></div>`;
+function renderCorpo(){const p=S.perfil||{},el=$('#perfil'),kid=KID();
+ $('#safety').innerHTML=kid?`<p class="lbl"><b>Cuidado</b> Você não está sozinho</p><p style="margin:0">Se alguém te machucar, te deixar com medo ou pedir segredo sobre o seu corpo, conte para um adulto de confiança.</p><p style="margin:10px 0 0"><a href="tel:100"><strong>Disque 100</strong></a> (de graça, todos os dias) · <a href="tel:188"><strong>CVV: 188</strong></a></p>`
+  :`<p class="lbl"><b>Cuidado</b> Quando o peso é grande demais</p><p style="margin:0">Este app ajuda, mas não substitui gente de verdade. Se você pensa em se machucar ou não vê saída, fale agora com alguém.</p><p style="margin:10px 0 0"><a href="tel:188"><strong>CVV: 188</strong></a> (24h, de graça) · <a href="tel:192"><strong>SAMU: 192</strong></a></p>`;
+ if(!kid&&(!p.genero||editPerfil)){el.innerHTML=`<p class="lbl"><b>Sua jornada</b> ${p.idade?esc(p.idade)+' anos':''}</p><h2>Só mais uma pergunta</h2><p style="margin:8px 0 0">Corpo e espírito andam juntos. Algumas práticas mudam conforme o corpo de cada um.</p>
+  <p style="margin:12px 0 6px;font-size:14px;color:var(--mute)">Você é</p><div class="chips">${['Mulher','Homem','Prefiro não dizer'].map(g=>`<button class="chip" data-gen="${g}" aria-pressed="${p.genero==g}">${g}</button>`).join('')}</div>
+  <div class="btns"><button class="btn" id="perfil-save">Montar minha jornada</button>${p.genero?'<button class="link" id="perfil-cancel">Cancelar</button>':''}</div><p class="note">Fica guardado só neste celular. A idade pode ser mudada em Ajustes.</p>`;$('#jornada').innerHTML='';renderHabitos();return}
+ const tit=kid?['Corpo de criança','Brincar, dormir, comer bem e agradecer']:(()=>{const f=SDS.FAIXAS[faixa(p.idade)];return[f[2],f[3]+(p.genero!='Prefiro não dizer'?' · '+p.genero:'')]})();
+ el.innerHTML=`<p class="lbl"><b>Sua jornada</b> ${esc(tit[1])}</p><h2>${esc(tit[0])}</h2><p style="margin:8px 0 0">${kid?'Seu corpo é um presente de Deus. Cuide dele com estas práticas.':'Práticas escolhidas para o seu momento. Cada uma vem com uma palavra para lembrar que cuidar do corpo também é oração.'}</p>${kid?'':'<div class="btns"><button class="link" id="perfil-edit">Alterar</button></div>'}`;
  $('#jornada').innerHTML=jornada().map(x=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${ICON(4)}</div><div><h3>${x[0]}</h3><p class="ref">${x[1]}</p></div></div><p style="margin:10px 0 0">${x[2]}</p><div class="lens" style="font:italic 500 17px/1.4 'EB Garamond',serif">${x[3]}</div></div>`).join('');renderHabitos()}
 let habVer='agua';
 const HAB={agua:['Água','copos',1,0,20],sono:['Sono','horas',.5,0,14],mov:['Movimento','min',10,0,300]};
-function meta(){return SDS.METAS[S.perfil?faixa(S.perfil.idade):1]}
+function meta(){return KID()?SDS.INFANTIL.metas:SDS.METAS[S.perfil&&S.perfil.idade?faixa(S.perfil.idade):1]}
 function okHab(k,v){const m=meta();if(v==null)return false;return k=='sono'?v>=m.sono[0]&&v<=m.sono[1]+1:v>=m[k]}
 function renderHabitos(){const k=hoje(),d=S.hab[k]||{},m=meta();
  const linha=(id)=>{const [n,u]=HAB[id];const v=d[id]??0;const alvo=id=='sono'?`${m.sono[0]} a ${m.sono[1]} h`:`${m[id]} ${u}`;
@@ -199,7 +245,7 @@ function renderHabitos(){const k=hoje(),d=S.hab[k]||{},m=meta();
  $('#habitos').innerHTML=`<p class="lbl"><b>Hábitos de hoje</b> Templo cuidado</p>${linha('agua')}${linha('sono')}${linha('mov')}
   <div class="seg" style="grid-template-columns:repeat(3,1fr)">${Object.keys(HAB).map(id=>`<button aria-pressed="${habVer==id}" data-habver="${id}">${HAB[id][0]}</button>`).join('')}</div>
   <div class="week" aria-label="Últimos 7 dias">${bars}</div><div class="wl">${lbl}</div><p class="note">As metas são referências gerais para a sua idade. Siga sempre a orientação do seu médico.</p>`}
-$('#practices').innerHTML=SDS.PRATICAS.map(p=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${ICON(p[1])}</div><div><h3>${p[0]}</h3><p class="ref">${p[2]}</p></div></div><p style="margin:10px 0 0">${p[3]}</p>${p[4]?`<p style="margin:12px 0 0"><button class="btn ghost" data-ex="${p[4]}">Escrever no diário</button></p>`:''}</div>`).join('');
+function renderPraticas(){$('#practices').innerHTML=KID()?'':SDS.PRATICAS.map(p=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${ICON(p[1])}</div><div><h3>${p[0]}</h3><p class="ref">${p[2]}</p></div></div><p style="margin:10px 0 0">${p[3]}</p>${p[4]?`<p style="margin:12px 0 0"><button class="btn ghost" data-ex="${p[4]}">Escrever no diário</button></p>`:''}</div>`).join('');const h=document.querySelector('#practices').previousElementSibling;if(h)h.hidden=KID()}
 let bt=null;
 function breathStop(msg){clearTimeout(bt);bt=null;$('#bstart').textContent='Começar';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(.55)';$('#phase').textContent=msg||'Quando quiser, comece'}
 function breathRun(){const P=[['Puxe o ar',4,1],['Segure',2,1],['Solte devagar',6,.55]];let cyc=0,k=0;
@@ -208,13 +254,14 @@ function breathRun(){const P=[['Puxe o ar',4,1],['Segure',2,1],['Solte devagar',
   const o=$('#orb');o.style.transitionDuration=s+'s';o.style.transform=`scale(${sc})`;bt=setTimeout(step,s*1000)};step()}
 
 /* ---------- Diário ---------- */
-const EX=SDS.EXERCICIOS;
-$('#ex').innerHTML=Object.entries(EX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-function renderForm(){const e=EX[$('#ex').value];$('#ex-src').textContent=e[1]=='Diário'?'':'Do Open Codex: '+e[1];
+const EXS=()=>KID()?SDS.INFANTIL.caderno:SDS.EXERCICIOS;
+function renderDiarioTopo(){const kid=KID();$('#diario-t').textContent=kid?'Meu caderno':'Diário';$('#diario-d').textContent=kid?'Escreva sozinho ou com um adulto. Só fica guardado neste celular.':'Escrever ajuda a organizar a cabeça e o coração. Só você lê o que está aqui.';
+ $('#ex').innerHTML=Object.entries(EXS()).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}
+function renderForm(){const e=EXS()[$('#ex').value]||Object.values(EXS())[0];$('#ex-src').textContent=KID()||e[1]=='Diário'?'':'Do Open Codex: '+e[1];
  $('#exf').innerHTML=e[2].map((q,i)=>`<label class="f" for="q${i}">${q}</label><textarea id="q${i}" rows="${e[2].length==1?7:3}"></textarea>`).join('')}
 let apagar=null;
 function renderDiario(){$('#count').textContent=S.entries.length?`${S.entries.length} no total`:'';
- $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl>${apagar==x.id?`<button class="del" data-delok="${esc(x.id)}" style="color:var(--ver)">Confirmar: apagar este registro</button> <button class="del" data-delno>Cancelar</button>`:`<button class="del" data-del="${esc(x.id)}">Apagar</button>`}</div>`).join(''):'<p class="note" style="margin:0">Nada escrito ainda. Comece por "Quando estou dividido": é o mais rápido.</p>'}
+ $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl>${apagar==x.id?`<button class="del" data-delok="${esc(x.id)}" style="color:var(--ver)">Confirmar: apagar este registro</button> <button class="del" data-delno>Cancelar</button>`:`<button class="del" data-del="${esc(x.id)}">Apagar</button>`}</div>`).join(''):`<p class="note" style="margin:0">${KID()?'Nada escrito ainda. Que tal começar pelo "Hoje eu agradeço"?':'Nada escrito ainda. Comece por "Quando estou dividido": é o mais rápido.'}</p>`}
 function addEntry(titulo,campos){const x={id:'l'+Date.now(),t:Date.now(),titulo,campos};S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario();marcarDia();toast('Guardado no diário')}
 
 /* ---------- Ajustes ---------- */
@@ -225,18 +272,26 @@ function aplicarAjustes(){const a=S.aj;const r=document.documentElement;
 const salvarAj=()=>{lsSet('sds-ajustes',S.aj);aplicarAjustes()};
 let confirmarApagar=false;
 function renderAjustes(){const a=S.aj;const ch=(nome,ops,val)=>`<div class="chips">${ops.map(([v,l])=>`<button class="chip" data-aj="${nome}:${v}" aria-pressed="${String(val)==String(v)}">${l}</button>`).join('')}</div>`;
+ const p=S.perfil||{};
  $('#ajustes').innerHTML=`<div class="sec"><button class="link" data-go="hoje">‹ Voltar</button><h1>Ajustes</h1></div>
+ <div class="card"><p class="lbl"><b>Seu perfil</b></p>
+  <label class="f" for="aj-nome" style="margin-top:0">Nome</label><input type="text" id="aj-nome" maxlength="40" value="${esc(p.nome||'')}" style="width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px">
+  <label class="f" for="aj-idade">Idade</label><input type="number" id="aj-idade" inputmode="numeric" min="6" max="120" value="${esc(p.idade||'')}">
+  <p style="margin:12px 0 0">Versão do app</p>${ch('versao',Object.entries(SDS.VERSOES).map(([k,v])=>[k,v.nome]),VER())}<p class="note" style="margin-top:0">${esc(SDS.VERSOES[VER()].desc)}</p>
+  <p style="margin:10px 0 0">Camada</p>${ch('camada',SDS.CAMADAS.map(c=>[c.id,c.nome]),SDS.CAMADAS[CAMI()].id)}<p class="note" style="margin-top:0">${esc(SDS.CAMADAS[CAMI()].desc)}</p>
+  <div class="btns"><button class="btn ghost" id="refazer-abertura">Refazer o questionário</button></div></div>
  <div class="card"><p class="lbl"><b>Leitura</b></p><p style="margin:0">Tamanho da letra</p>${ch('zoom',[[90,'Pequena'],[100,'Normal'],[115,'Grande'],[130,'Muito grande']],a.zoom)}
   <p style="margin:10px 0 0">Tema</p>${ch('tema',[['auto','Igual ao celular'],['light','Claro'],['dark','Escuro']],a.tema)}</div>
  <div class="card"><p class="lbl"><b>Lembrete diário</b></p><div class="setrow"><div><strong>Receber a palavra do dia</strong><p class="ref" style="margin:2px 0 0">Uma notificação por dia, no horário que você escolher</p></div><button class="switch" role="switch" aria-checked="${a.lembrete}" id="lemb-sw" aria-label="Lembrete diário"></button></div>
   <div class="setrow"><label for="lemb-hora"><strong>Horário</strong></label><input type="time" id="lemb-hora" value="${esc(a.hora)}"></div></div>
- <div class="card"><p class="lbl"><b>Sobre</b></p><h3>${esc(SDS.SOBRE.titulo)}</h3>${SDS.SOBRE.texto.map(t=>`<p>${esc(t)}</p>`).join('')}<div class="btns"><button class="btn ghost" id="rever-onb">Rever as boas-vindas</button></div></div>
+ <div class="card"><p class="lbl"><b>Sobre</b></p><h3>${esc(SDS.SOBRE.titulo)}</h3>${SDS.SOBRE.texto.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
  <div class="card"><p class="lbl"><b>Créditos e privacidade</b></p><p style="margin:0 0 8px">Texto bíblico: Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição. Fontes EB Garamond e Inter, licença SIL Open Font.</p><p style="margin:0"><a href="https://dreduardomarchiori.github.io/DivinoSaber/privacidade.html" style="color:var(--lapis-ink)">Política de privacidade</a></p></div>
  <div class="card"><p class="lbl"><b>Seus dados</b></p><p style="margin:0">Tudo fica só neste celular. Apagar remove o diário, o progresso, os hábitos e os ajustes.</p><div class="btns">${confirmarApagar?'<button class="btn" id="apagar-ok" style="background:var(--ver)">Sim, apagar tudo</button><button class="link" id="apagar-no">Cancelar</button>':'<button class="btn ghost" id="apagar">Apagar meus dados</button>'}</div></div>
  <p class="note" style="margin:12px 4px 24px">Divino Saber versão ${VERSAO}</p>`}
 
 /* ---------- Lembrete ---------- */
 async function textosLembrete(){await pBiblia;const out=[];const ano=new Date().getFullYear();
+ if(KID()){for(let i=1;i<=366;i++){const x=SDS.INFANTIL.conceitos[doyOf(new Date(ano,0,i))%12];out.push([x.t,`“${x.v}” ${x.r}`])}return out}
  for(let i=1;i<=366;i++){const d=diaDe(new Date(ano,0,i));let v=d.v,r=d.refTxt;if(d.ref){try{v=await refText(d.ref);r=refLabel(d.ref)}catch(e){v=''}}
   const corpo=v?`“${v.length>110?v.slice(0,107).trim()+'...':v}” ${r}`:d.p;out.push([d.tit,corpo])}return out}
 async function ligarLembrete(){const a=S.aj;if(!(N&&N.setReminder)){a.lembrete=false;salvarAj();toast('O lembrete funciona no app instalado no celular');renderAjustes();return}
@@ -246,14 +301,36 @@ async function ligarLembrete(){const a=S.aj;if(!(N&&N.setReminder)){a.lembrete=f
 window.onNotifPerm=ok=>{if(ok)ligarLembrete();else{S.aj.lembrete=false;salvarAj();toast('Sem permissão de notificação. Você pode liberar nas configurações do Android.');if($('#v-ajustes').classList.contains('on'))renderAjustes()}};
 function desligarLembrete(){try{if(N&&N.cancelReminder)N.cancelReminder()}catch(e){}S.aj.lembrete=false;salvarAj()}
 
-/* ---------- Boas-vindas ---------- */
-let onbI=0;
-const ONB=[[1,'Bem-vindo ao Divino Saber',SDS.SOBRE.texto[0]],[11,'Mente, corpo e espírito','Todo dia, uma palavra da Bíblia, um pensador, uma prática para o corpo e um espaço para escrever. Um passo por dia, sem pressa.'],[4,'Seu caminho é só seu','Sem cadastro e sem anúncios. O que você escreve e registra fica só no seu celular.'],[7,'Um lembrete por dia?','Receba a palavra do dia no horário que preferir. Você pode mudar isso depois em Ajustes.']];
-function renderOnb(){const [s,t,p]=ONB[onbI],ult=onbI==ONB.length-1;
- $('#onb').innerHTML=`<div class="in"><div class="sg">${ICON(s)}</div><h1>${t}</h1><p>${esc(p)}</p>
-  ${ult?`<label class="f" for="onb-hora" style="color:rgba(255,255,255,.85)">Horário</label><input type="time" id="onb-hora" value="${esc(S.aj.hora)}"><div class="btns"><button class="btn" id="onb-lemb">Quero o lembrete</button><button class="btn ghost" id="onb-fim">Agora não</button></div>`:`<div class="btns"><button class="btn" id="onb-next">Continuar</button>${onbI==0?'':'<button class="btn ghost" id="onb-back">Voltar</button>'}</div>`}
-  <div class="pg">${ONB.map((x,i)=>`<i class="${i==onbI?'on':''}"></i>`).join('')}</div></div>`;$('#onb').classList.add('on')}
-function fimOnb(){S.onb=true;lsSet('sds-onb',true);$('#onb').classList.remove('on');ir('hoje')}
+/* ---------- Abertura: nome, idade e conhecimento ---------- */
+let AB=null;
+function abrirAbertura(){const p=S.perfil||{};AB={i:0,nome:p.nome||'',idade:p.idade||'',pts:[],cam:null};renderAb()}
+function perguntasAb(){return SDS.ABERTURA[+AB.idade<=12?'infantil':'adulto']}
+function camadaPorPontos(){const qs=perguntasAb(),max=qs.length*2,t=AB.pts.reduce((a,b)=>a+b,0),r=t/max;return r>=.75?2:r>=.4?1:0}
+function renderAb(){const el=$('#onb'),qs=AB.i>=3?perguntasAb():[],passos=3+(AB.idade?perguntasAb().length:6)+2;let h='';const i=AB.i;
+ const pg=`<div class="pg">${Array.from({length:Math.min(passos,12)},(_,k)=>`<i class="${k==Math.min(i,11)?'on':''}"></i>`).join('')}</div>`;
+ const inp='style="width:100%;font:20px Inter,sans-serif;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:12px;padding:12px 14px;min-height:52px"';
+ if(i==0)h=`<div class="sg">${ICON(1)}</div><h1>A paz esteja com você</h1><p>${esc(SDS.SOBRE.texto[0])}</p><p>Antes de começar, vamos nos conhecer. São poucas perguntas, e as respostas ficam só no seu celular.</p><div class="btns"><button class="btn" id="ab-next">Vamos lá</button></div>`;
+ else if(i==1)h=`<div class="sg">${ICON(0)}</div><h1>Como você quer ser chamado?</h1><label class="f" for="ab-nome" style="color:rgba(255,255,255,.85)">Seu nome ou apelido</label><input type="text" id="ab-nome" maxlength="40" autocomplete="given-name" value="${esc(AB.nome)}" ${inp}><div class="btns"><button class="btn" id="ab-next">Continuar</button><button class="btn ghost" id="ab-back">Voltar</button></div>`;
+ else if(i==2)h=`<div class="sg">${ICON(10)}</div><h1>Quantos anos você tem${AB.nome?', '+esc(AB.nome):''}?</h1><p>A idade escolhe a versão do app: infantil, jovem ou adulto.</p><label class="f" for="ab-idade" style="color:rgba(255,255,255,.85)">Idade</label><input type="number" id="ab-idade" inputmode="numeric" min="6" max="120" value="${esc(AB.idade)}" ${inp}><div class="btns"><button class="btn" id="ab-next">Continuar</button><button class="btn ghost" id="ab-back">Voltar</button></div>`;
+ else if(i<3+qs.length){const q=qs[i-3];h=`<p style="opacity:.8;margin:0 0 6px">Pergunta ${i-2} de ${qs.length}</p><h1 style="font-size:clamp(26px,7vw,34px)">${esc(q[0])}</h1>${q[1].map((o,k)=>`<button class="opt" data-abopt="${k}" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)">${esc(o[0])}</button>`).join('')}<div class="btns"><button class="btn ghost" id="ab-back">Voltar</button></div>`}
+ else if(i==3+qs.length){const v=versaoPorIdade(+AB.idade),V=SDS.VERSOES[v];if(AB.cam==null)AB.cam=camadaPorPontos();const Cm=SDS.CAMADAS[AB.cam];
+  h=`<div class="sg">${ICON(11)}</div><h1>${AB.nome?esc(AB.nome)+', este':'Este'} é o seu caminho</h1>
+  <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:14px;margin-top:10px"><p style="margin:0;opacity:.8;font-size:14px">Versão</p><h2>${V.nome}</h2><p style="margin:6px 0 0">${esc(V.desc)}</p></div>
+  <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:14px;margin-top:10px"><p style="margin:0;opacity:.8;font-size:14px">Camada</p><h2>${Cm.nome}</h2><p style="margin:6px 0 0">${esc(Cm.desc)}</p>
+   <p style="margin:12px 0 6px;font-size:14px;opacity:.85">Prefere outra camada?</p><div class="chips">${SDS.CAMADAS.map((c,k)=>`<button class="chip" data-abcam="${k}" aria-pressed="${k==AB.cam}" style="color:#fff;border-color:rgba(255,255,255,.45)${k==AB.cam?';background:#fff;color:#2a3bb0':''}">${c.nome}</button>`).join('')}</div></div>
+  <div class="btns"><button class="btn" id="ab-next">Continuar</button><button class="btn ghost" id="ab-back">Voltar</button></div>`}
+ else h=`<div class="sg">${ICON(7)}</div><h1>Um lembrete por dia?</h1><p>${+AB.idade<=12?'O app pode te lembrar da palavra do dia. Peça para um adulto escolher o horário com você.':'Receba a palavra do dia no horário que preferir. Você pode mudar isso depois em Ajustes.'}</p><label class="f" for="onb-hora" style="color:rgba(255,255,255,.85)">Horário</label><input type="time" id="onb-hora" value="${esc(S.aj.hora)}"><div class="btns"><button class="btn" id="onb-lemb">Quero o lembrete</button><button class="btn ghost" id="onb-fim">Agora não</button></div>`;
+ el.innerHTML=`<div class="in">${h}${pg}</div>`;el.classList.add('on');el.scrollTop=0;
+ const f=el.querySelector('input[type=text],input[type=number]');if(f)setTimeout(()=>{try{f.focus()}catch(e){}},50)}
+function abAvancar(){const i=AB.i;
+ if(i==1){const n=$('#ab-nome').value.trim();if(!n){toast('Escreva seu nome ou apelido');return}AB.nome=n.slice(0,40)}
+ if(i==2){const v=parseInt($('#ab-idade').value,10);if(!(v>=6&&v<=120)){toast(v>0&&v<6?'O app é para quem tem 6 anos ou mais':'Digite sua idade');return}if(String(v)!==String(AB.idade)){AB.pts=[];AB.cam=null}AB.idade=v}
+ AB.i++;renderAb()}
+function fimAbertura(){const old=S.perfil||{};const versao=versaoPorIdade(+AB.idade);
+ S.perfil={...old,nome:AB.nome,idade:+AB.idade,versao,camada:CAMS[AB.cam??0],pontos:AB.pts.reduce((a,b)=>a+b,0)};
+ if(versao=='infantil')delete S.perfil.genero;
+ salvarPerfil();S.abertura=true;lsSet('sds-abertura',true);AB=null;$('#onb').classList.remove('on');renderTudo();ir('hoje')}
+function renderTudo(){renderTabs();renderHoje();renderMente();renderCorpo();renderPraticas();renderDiarioTopo();renderForm();renderDiario();renderConstancia()}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
@@ -261,8 +338,8 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.tab)ir(d.tab);
  else if(d.go)ir(d.go);
- else if(b.id=='share-verse'){share(textoHoje());marcarDia()}
- else if(b.id=='speak-verse'){speak(`${refHoje}. ${versoHoje}. ${D.l} ${D.p}`,b);marcarDia()}
+ else if(b.id=='share-verse'){share(textoHoje);marcarDia()}
+ else if(b.id=='speak-verse'){speak(falaHoje,b);marcarDia()}
  else if(d.sharec!=null){const x=C[+d.sharec];share(`“${x.v}”\n(${x.r})\n\n${x.l}\n\n${x.p}${ASSIN}`)}
  else if(b.id=='q-start'){quizStart();$('#quiz').scrollIntoView({block:'start'})}
  else if(d.opt!=null){const a=Q.ops[Q.i][+d.opt][1];Q.sc[a]=(Q.sc[a]||0)+1;Q.hist.push(a);Q.i++;if(Q.i==QS.length)quizResult();else renderQuiz();$('#quiz').scrollIntoView({block:'start'})}
@@ -270,7 +347,7 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(b.id=='q-quit'){Q=null;renderQuiz()}
  else if(b.id=='share-map'){const A=AREAS[S.mapa.a];share(`Fiz o teste "Descubra onde você está no Mapa" e deu: ${A.t}.\n\n${A.d}\n\n“${A.v}” (${A.r})${ASSIN}`)}
  else if(b.id=='step-save'){const A=AREAS[S.mapa.a];const a=$('#step').value.trim();const campos=[{q:'Resultado do teste',a:A.t+' ('+A.n+')'}];if(a)campos.push({q:'O passo que vou dar',a});addEntry('Meu lugar no Mapa',campos);$('#step').value=''}
- else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent='Dia começado com propósito';b.disabled=true;marcarDia();toast('Bom dia. Que seja um dia com sentido.')}
+ else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent=KID()?'Combinado feito!':'Dia começado com propósito';b.disabled=true;marcarDia();toast(KID()?'Muito bem! Deus está com você hoje.':'Bom dia. Que seja um dia com sentido.')}
  else if(b.id=='speak-cap'&&cap){speak(`${LIVRO[cap.b].nome}, capítulo ${cap.c}. `+cap.vs.join(' '),b)}
  else if(b.id=='sel-share'&&cap){const {v,r}=selRef();share(`“${v.map(n=>cap.vs[n-1]).join(' ')}”\n(${r})${ASSIN}`)}
  else if(b.id=='sel-speak'&&cap){const {v,r}=selRef();speak(`${r}. `+v.map(n=>cap.vs[n-1]).join(' '),null)}
@@ -279,14 +356,16 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(d.pdia){const [id,i]=d.pdia.split(':');const l=S.planos[id].lidos;const k=+i;const ix=l.indexOf(k);if(ix>=0)l.splice(ix,1);else{l.push(k);marcarDia()}lsSet('sds-planos',S.planos);
   const p=SDS.PLANOS.find(x=>x.id==id);if(planoFeito(p))toast('Plano concluído! Que palavra ficou com você?');renderPlano(id)}
  else if(d.pshare){const [id,i]=d.pshare.split(':');const p=SDS.PLANOS.find(x=>x.id==id),dd=p.dias[+i];refText(dd[0]).then(t=>share(`“${t}”\n(${refLabel(dd[0])})\n\n${dd[2]}${ASSIN}`))}
- else if(d.study!=null){const i=d.study;S.prog[i]=!S.prog[i];lsSet('sds-prog',S.prog);if(S.prog[i])marcarDia();renderMente();if(PENS.every((x,k)=>S.prog[k]))$('#cycle').scrollIntoView({block:'start'})}
+ else if(d.study!=null){const i=d.study,kid=KID(),pr=kid?S.progk:S.prog;pr[i]=!pr[i];lsSet(kid?'sds-progk':'sds-prog',pr);if(pr[i])marcarDia();renderMente();if((kid?SDS.INFANTIL.conceitos:PENS).every((x,k)=>pr[k]))$('#cycle').scrollIntoView({block:'start'})}
+ else if(d.speakk!=null){const x=SDS.INFANTIL.conceitos[+d.speakk];speak(`${x.sab} Desafio: ${x.des}`,b)}
+ else if(d.humor!=null){S.humor={d:hoje(),i:+d.humor};lsSet('sds-humor',S.humor);marcarDia();renderHumor()}
+ else if(b.id=='subir-camada'){const c=Math.min(2,CAMI()+1);S.perfil.camada=CAMS[c];salvarPerfil();S.ciclos++;lsSet('sds-ciclos',S.ciclos);if(KID()){S.progk={};lsSet('sds-progk',S.progk)}else{S.prog={};lsSet('sds-prog',S.prog)}renderTudo();toast(`Bem-vindo à camada ${nomeCam(c)}!`)}
  else if(d.speakp!=null){const x=PENS[+d.speakp];speak(`${x.w}. ${x.i} ${x.b}`,b)}
- else if(b.id=='cycle-new'){S.ciclos++;lsSet('sds-ciclos',S.ciclos);S.prog={};lsSet('sds-prog',S.prog);renderMente();toast('Novo ciclo começou')}
+ else if(b.id=='cycle-new'){S.ciclos++;lsSet('sds-ciclos',S.ciclos);if(KID()){S.progk={};lsSet('sds-progk',S.progk)}else{S.prog={};lsSet('sds-prog',S.prog)}renderMente();toast('Novo ciclo começou')}
  else if(b.id=='cycle-share'){share(`Completei o ciclo dos pensadores do Open Codex no app Divino Saber: do Zero aos Números.${ASSIN}`)}
  else if(d.gen){document.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
- else if(b.id=='perfil-save'){const idade=parseInt($('#idade').value,10);const g=document.querySelector('[data-gen][aria-pressed=true]');
-  if(!(idade>=13&&idade<=120)){toast(idade>0&&idade<13?'O app é para maiores de 13 anos':'Digite sua idade');return}if(!g){toast('Escolha uma opção');return}
-  S.perfil={idade,genero:g.dataset.gen};lsSet('sds-perfil',S.perfil);editPerfil=false;renderCorpo();toast('Sua jornada está pronta')}
+ else if(b.id=='perfil-save'){const g=document.querySelector('[data-gen][aria-pressed=true]');if(!g){toast('Escolha uma opção');return}
+  S.perfil={...(S.perfil||{}),genero:g.dataset.gen};salvarPerfil();editPerfil=false;renderCorpo();toast('Sua jornada está pronta')}
  else if(b.id=='perfil-edit'){editPerfil=true;renderCorpo()}
  else if(b.id=='perfil-cancel'){editPerfil=false;renderCorpo()}
  else if(d.hab){const [id,s]=d.hab.split(':');const k=hoje();const [,,st,mi,ma]=HAB[id];const o=S.hab[k]||(S.hab[k]={});o[id]=Math.min(ma,Math.max(mi,Math.round(((o[id]||0)+st*s)*10)/10));
@@ -294,30 +373,36 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(d.habver){habVer=d.habver;renderHabitos()}
  else if(b.id=='bstart'){bt?breathStop():(b.textContent='Parar',breathRun())}
  else if(d.ex){$('#ex').value=d.ex;renderForm();ir('diario')}
- else if(b.id=='save'){e.preventDefault();const ex=EX[$('#ex').value];const campos=ex[2].map((q,i)=>({q,a:$('#q'+i).value.trim()})).filter(f=>f.a);if(!campos.length){toast('Escreva pelo menos uma resposta');return}addEntry(ex[0],campos);renderForm()}
+ else if(b.id=='save'){e.preventDefault();const ex=EXS()[$('#ex').value];const campos=ex[2].map((q,i)=>({q,a:$('#q'+i).value.trim()})).filter(f=>f.a);if(!campos.length){toast('Escreva pelo menos uma resposta');return}addEntry(ex[0],campos);renderForm()}
  else if(d.del){apagar=d.del;renderDiario()}
  else if(d.delno!=null){apagar=null;renderDiario()}
  else if(d.delok){S.entries=S.entries.filter(x=>x.id!=d.delok);apagar=null;lsSet('sds-diario',S.entries);renderDiario()}
- else if(d.aj){const [k,v]=d.aj.split(':');S.aj[k]=k=='zoom'?+v:v;salvarAj();renderAjustes()}
+ else if(d.aj){const [k,v]=d.aj.split(':');if(k=='versao'||k=='camada'){S.perfil={...(S.perfil||{}),[k]:v};salvarPerfil();renderTudo();renderAjustes();toast(k=='versao'?`Versão ${SDS.VERSOES[v].nome}`:`Camada ${SDS.CAMADAS[CAMS.indexOf(v)].nome}`)}else{S.aj[k]=k=='zoom'?+v:v;salvarAj();renderAjustes()}}
+ else if(b.id=='refazer-abertura')abrirAbertura();
+ else if(b.id=='ab-next')abAvancar();
+ else if(b.id=='ab-back'){AB.i=Math.max(0,AB.i-1);if(AB.i>=3&&AB.i<3+perguntasAb().length)AB.pts.length=AB.i-3;renderAb()}
+ else if(d.abopt!=null){const q=perguntasAb()[AB.i-3];AB.pts[AB.i-3]=q[1][+d.abopt][1];AB.cam=null;AB.i++;renderAb()}
+ else if(d.abcam!=null){AB.cam=+d.abcam;renderAb()}
  else if(b.id=='lemb-sw'){if(S.aj.lembrete){desligarLembrete();toast('Lembrete desligado');renderAjustes()}else ligarLembrete()}
- else if(b.id=='rever-onb'){onbI=0;renderOnb()}
  else if(b.id=='apagar'){confirmarApagar=true;renderAjustes()}
  else if(b.id=='apagar-no'){confirmarApagar=false;renderAjustes()}
  else if(b.id=='apagar-ok'){desligarLembrete();try{Object.keys(localStorage).filter(k=>k.startsWith('sds-')).forEach(k=>localStorage.removeItem(k))}catch(x){}location.hash='';location.reload()}
- else if(b.id=='onb-next'){onbI++;renderOnb()}
- else if(b.id=='onb-back'){onbI--;renderOnb()}
- else if(b.id=='onb-fim')fimOnb();
- else if(b.id=='onb-lemb'){S.aj.hora=$('#onb-hora').value||'07:30';salvarAj();fimOnb();ligarLembrete()}
+ else if(b.id=='onb-fim')fimAbertura();
+ else if(b.id=='onb-lemb'){S.aj.hora=$('#onb-hora').value||'07:30';salvarAj();fimAbertura();ligarLembrete()}
 });
-document.addEventListener('change',e=>{if(e.target.id=='lemb-hora'&&e.target.value){S.aj.hora=e.target.value;salvarAj();if(S.aj.lembrete)ligarLembrete()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='lemb-hora'&&t.value){S.aj.hora=t.value;salvarAj();if(S.aj.lembrete)ligarLembrete()}
+ if(t.id=='aj-nome'){S.perfil={...(S.perfil||{}),nome:t.value.trim().slice(0,40)};salvarPerfil();renderHoje()}
+ if(t.id=='aj-idade'){const v=parseInt(t.value,10);if(v>=6&&v<=120){const nova=versaoPorIdade(v),mudou=nova!=VER();S.perfil={...(S.perfil||{}),idade:v,versao:nova};salvarPerfil();renderTudo();renderAjustes();if(mudou)toast(`Versão ${SDS.VERSOES[nova].nome}`)}else toast('Idade entre 6 e 120')}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&AB&&(e.target.id=='ab-nome'||e.target.id=='ab-idade')){e.preventDefault();abAvancar()}});
 $('#exf').addEventListener('submit',e=>e.preventDefault());
 $('#ex').addEventListener('change',renderForm);
-if(lsGet('sds-orient','')==new Date().toDateString()){const o=$('#orient');o.textContent='Dia começado com propósito';o.disabled=true}
 
 /* ---------- início ---------- */
-aplicarAjustes();renderQuiz();renderMente();renderCorpo();renderForm();renderDiario();renderConstancia();renderPlanoHoje();show();
-pBiblia.then(()=>{if(rota()[0]=='biblia')show();renderPlanoHoje()});
-if(!S.onb)renderOnb();
+aplicarAjustes();renderTudo();show();
+pBiblia.then(()=>{if(rota()[0]=='biblia')show();if(!KID())renderPlanoHoje()});
+/* abertura na primeira vez, e também para quem já usava o app antes das versões */
+if(!S.abertura||!S.perfil||!S.perfil.nome||!S.perfil.versao)abrirAbertura();
 /* confirma o lembrete uma vez por dia de uso (cobre troca de aparelho e virada do ano) */
 if(S.aj.lembrete&&lsGet('sds-lemb-dia','')!=hoje()){lsSet('sds-lemb-dia',hoje());ligarLembrete()}
 window.SDSApp={versao:VERSAO,marcarDia,sequencia};
