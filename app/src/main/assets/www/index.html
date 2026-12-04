@@ -86,6 +86,18 @@ nav button[aria-current=page]{color:var(--lapis-ink)}
 .sec p{color:var(--mute);margin:6px 0 0;font-size:15px}
 @media(max-width:380px){.hero{grid-template-columns:1fr}.hero .sg{width:60%;justify-self:center}}
 @media(prefers-reduced-motion:reduce){#orb,.bar i{transition:none}}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.4 Inter,sans-serif;cursor:pointer}
+.opt:active{background:var(--soft)}.opt:focus-visible,.link:focus-visible,input:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
+.qtext{font:600 24px/1.2 'EB Garamond',serif;margin:6px 0 4px;text-wrap:balance}
+.res{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.res .ico{width:72px;height:72px}.res .ico svg{width:52px;height:52px}
+.steps{margin:10px 0 0;padding:0;list-style:none}.steps li{padding:10px 0 10px 30px;border-top:1px solid var(--line);position:relative;font-size:15px}
+.steps li::before{content:'';position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;border:2px solid var(--ver)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.link{background:none;border:0;color:var(--lapis-ink);font:600 14px Inter,sans-serif;min-height:44px;padding:0;cursor:pointer}
+input[type=number]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+.seal{text-align:center}.seal .ico{width:96px;height:96px;margin:0 auto 10px;background:var(--lapis);color:#fff;border-radius:50%}.seal .ico svg{width:64px;height:64px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--ver);margin-top:8px}
 </style>
 </head>
 <body>
@@ -98,63 +110,63 @@ nav button[aria-current=page]{color:var(--lapis-ink)}
 <main>
 <section class="view" id="v-hoje">
   <div class="hero" id="hero"></div>
-  <div class="card"><p class="lbl"><b>Espírito</b> Palavra do dia</p><div id="h-verse"></div></div>
+  <div class="card"><p class="lbl"><b>Espírito</b> Palavra do dia</p><div id="h-verse"></div>
+    <div class="btns"><button class="btn" id="share-verse">Compartilhar</button></div></div>
+  <div class="card" id="quiz"></div>
   <div class="card">
-    <p class="lbl"><b>Orientação</b> Antes de abrir o telefone</p>
-    <p class="verse" style="font-size:19px">Hoje vou me mover um pouco mais em direção à verdade, ao cuidado e à reverência.</p>
-    <button class="btn ghost" id="orient">Assumir a orientação de hoje</button>
+    <p class="lbl"><b>Orientação</b> Antes de pegar o celular</p>
+    <p class="verse" style="font-size:19px">Hoje vou tentar falar a verdade, cuidar de alguém e respeitar o que é sagrado.</p>
+    <button class="btn ghost" id="orient">Começar o dia assim</button>
   </div>
   <div class="card"><p class="lbl"><b>Mente</b> Pensador do dia</p><div id="h-thinker"></div></div>
-  <div class="card">
-    <p class="lbl"><b>Notar · Nomear · Escolher</b></p>
-    <h3>Onde você está no mapa agora?</h3>
-    <div class="chips" id="where"></div>
-    <div id="where-out"></div>
-  </div>
   <div class="card"><p class="lbl"><b>Corpo</b> Prática do dia</p>
-    <div class="row"><div class="ico" aria-hidden="true" id="breath-ico"></div><div><h3>Um minuto com sua vibração</h3><p class="ref">Respiração guiada · 60 segundos · Capítulo II</p></div></div>
+    <div class="row"><div class="ico" aria-hidden="true" id="breath-ico"></div><div><h3>Um minuto para respirar</h3><p class="ref">60 segundos · dá para fazer no ônibus</p></div></div>
     <p style="margin:12px 0 0"><button class="btn" data-go="corpo">Começar</button></p>
   </div>
 </section>
 
 <section class="view" id="v-mente">
-  <div class="sec"><h1>Mente</h1><p>Doze pensadores e matemáticos, um para cada conceito do Open Codex. Leia um por dia e marque a trilha.</p>
+  <div class="sec"><h1>Mente</h1><p>Doze pensadores e matemáticos que ajudam a entender a fé. Um por dia, em poucos minutos de leitura.</p>
   <div class="bar"><i id="prog"></i></div><p class="note" id="prog-t"></p></div>
+  <div id="cycle"></div>
   <div id="thinkers"></div>
 </section>
 
 <section class="view" id="v-espirito">
-  <div class="sec"><h1>Espírito</h1><p>A Escritura lida pela lente do Codex. Cada versículo é um portal para um dos doze conceitos.</p></div>
+  <div class="sec"><h1>Espírito</h1><p>A Bíblia com os pés no chão: cada versículo conversa com a sua vida de hoje.</p></div>
   <div id="verses"></div>
   <p class="note">Textos bíblicos em tradução de domínio público (Almeida, edição antiga; Sabedoria na tradução de Figueiredo).</p>
 </section>
 
 <section class="view" id="v-corpo">
-  <div class="sec"><h1>Corpo</h1><p>Círculos no tempo: pequenos hábitos com sentido que seguram a fratura sem esmagá-la.</p></div>
+  <div class="sec"><h1>Corpo</h1><p>“O vosso corpo é o templo do Espírito Santo.” (1 Coríntios 6:19) Cuidar do corpo também é oração.</p></div>
+  <div class="card" id="perfil"></div>
+  <div id="jornada"></div>
   <div class="card">
-    <p class="lbl"><b>Eco</b> Um minuto com sua vibração</p>
+    <p class="lbl"><b>Respiração</b> Um minuto para respirar</p>
     <div class="breath"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2"/><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/><circle id="orb" cx="100" cy="100" r="88" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5"/><circle cx="100" cy="100" r="5" fill="var(--ver)"/></svg></div>
-    <div class="phase" id="phase" aria-live="polite">Pronto quando você estiver</div>
-    <p class="note" style="text-align:center" id="phase-n">Inspire 4 · segure 2 · expire 6 · cinco ciclos</p>
+    <div class="phase" id="phase" aria-live="polite">Quando quiser, comece</div>
+    <p class="note" style="text-align:center" id="phase-n">Puxe o ar em 4 · segure 2 · solte em 6 · cinco vezes</p>
     <p style="text-align:center;margin:12px 0 0"><button class="btn" id="bstart">Começar</button></p>
   </div>
+  <div class="sec"><h2>Para todo mundo</h2></div>
   <div id="practices"></div>
   <div class="card safety">
-    <p class="lbl"><b>Cuidado</b> Quando a borda é real demais</p>
-    <p style="margin:0">O Codex é um mapa, não substitui ajuda viva. Se você pensa em se ferir ou não vê futuro, fale agora com alguém.</p>
-    <p style="margin:10px 0 0"><a href="tel:188"><strong>CVV: 188</strong></a> (24h, gratuito) · <a href="tel:192"><strong>SAMU: 192</strong></a></p>
+    <p class="lbl"><b>Cuidado</b> Quando o peso é grande demais</p>
+    <p style="margin:0">Este app ajuda, mas não substitui gente de verdade. Se você pensa em se machucar ou não vê saída, fale agora com alguém.</p>
+    <p style="margin:10px 0 0"><a href="tel:188"><strong>CVV: 188</strong></a> (24h, de graça) · <a href="tel:192"><strong>SAMU: 192</strong></a></p>
   </div>
 </section>
 
 <section class="view" id="v-diario">
-  <div class="sec"><h1>Diário</h1><p>Os exercícios do Codex, guardados para você revisitar. Escrever é dar ar à fratura.</p></div>
+  <div class="sec"><h1>Diário</h1><p>Escrever ajuda a organizar a cabeça e o coração. Só você lê o que está aqui.</p></div>
   <div class="card">
     <label class="f" for="ex" style="margin-top:0">Exercício</label>
     <select id="ex"></select>
     <p class="note" id="ex-src"></p>
     <form id="exf"></form>
     <p style="margin:14px 0 0"><button class="btn" id="save">Guardar no diário</button></p>
-    <p class="note" id="mode"></p>
+    <p class="note">Guardado só neste celular. Nada é enviado para a internet.</p>
   </div>
   <div class="card"><p class="lbl"><b>Registros</b> <span id="count"></span></p><div id="entries"></div></div>
 </section>
@@ -168,7 +180,7 @@ nav button[aria-current=page]{color:var(--lapis-ink)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SV=(b)=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
 const SIG=[
  `<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="28" stroke-opacity=".35" stroke-dasharray="2 5"/>`,
  `<circle cx="50" cy="50" r="36" stroke-opacity=".3"/><circle class="acc" cx="50" cy="50" r="6" fill="currentColor"/>`,
@@ -184,69 +196,70 @@ const SIG=[
  `<circle cx="50" cy="50" r="40"/><path d="M50 14 82 70H18Z"/><rect x="38" y="44" width="24" height="24" stroke-opacity=".6"/><circle class="acc" cx="50" cy="56" r="4" fill="currentColor"/>`
 ];
 const C=[
- {n:'Zero',s:'Potencial contido',e:'Não é o nada: é a plenitude ainda não manifesta, o silêncio sob todo som.',
+ {n:'Zero',s:'A folha em branco',e:'Antes de qualquer começo existe um silêncio cheio de possibilidades. Como a massa antes de virar pão: ainda não é nada, mas pode virar tudo.',
   v:'A terra, porém, estava sem forma e vazia; e havia trevas sobre a face do abismo; e o Espírito de Deus se movia sobre a face das águas.',r:'Gênesis 1:2',
-  l:'Antes do primeiro dia já havia algo: abismo, águas, Espírito pairando. O Codex chama isso de Zero, o fundo do qual toda forma sai.',p:'O que em você ainda é potencial, sem forma, esperando?',
-  w:'Brahmagupta',d:'598-668, Índia',i:'Em 628 tratou o zero como número de verdade, com regras próprias de soma e multiplicação, e não apenas como lugar vazio.',b:'Sem o zero não há dezena, nem centena, nem ordem de grandeza. O vazio que sustenta toda contagem é o Zero do Codex.'},
- {n:'Um',s:'Existência',e:'O primeiro "é". O fato espantoso de que algo existe em vez de nada.',
+  l:'Antes do primeiro dia, Deus não estava parado: o Espírito pairava sobre as águas. O seu "ainda não" também não é vazio. É espaço para Deus agir.',p:'O que na sua vida ainda é só um "quem sabe", esperando a hora certa?',
+  w:'Brahmagupta',d:'598-668, Índia',i:'Foi o primeiro a tratar o zero como número de verdade, com regras para somar e multiplicar, por volta do ano 628.',b:'Sem o zero não existiria dez, cem, nem o saldo da sua conta no banco. O "nada" sustenta toda a conta. Assim é o Zero do Codex.'},
+ {n:'Um',s:'Eu estou aqui',e:'O simples fato de existir. Antes de ser pai, mãe, chefe ou funcionário, você é. E isso já é um milagre.',
   v:'E disse Deus a Moisés: EU SOU O QUE SOU.',r:'Êxodo 3:14',
-  l:'O nome divino é um verbo de existência. Antes de qualquer atributo, o sagrado se revela como o puro fato de ser.',p:'Hoje, onde você sentiu simplesmente "eu estou aqui"?',
-  w:'Plotino',d:'204-270, Alexandria e Roma',i:'Ensinou que tudo procede do Uno, além de toda forma e nome, e que a alma anseia por retornar a ele.',b:'O Um do Codex é o ponto de existência que depois ecoa, se fratura e volta.'},
- {n:'Eco',s:'Vibração',e:'Antes da luz há o tremor: a realidade como ritmo, onda e diferença no tempo.',
+  l:'Quando Moisés pergunta o nome de Deus, a resposta é um verbo: Eu Sou. Antes de qualquer título, o sagrado é presença. E você também é.',p:'Em que momento de hoje você sentiu simplesmente: estou vivo?',
+  w:'Plotino',d:'204-270, Alexandria e Roma',i:'Ensinou que tudo vem de uma fonte única, o Uno, e que a alma sente saudade de voltar para casa.',b:'Sabe aquela saudade sem nome que bate num domingo à tarde? Para Plotino, é a alma lembrando de onde veio.'},
+ {n:'Eco',s:'Tudo vibra',e:'Coração batendo, respiração, maré, estações do ano. A vida não fica parada: ela pulsa, como música.',
   v:'No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus.',r:'João 1:1',
-  l:'A origem é palavra, articulação, som. Tradições diversas intuíram o mesmo: o começo vibra antes de ter forma.',p:'Qual ritmo do seu corpo você pode escutar agora?',
-  w:'Pitágoras',d:'c. 570-495 a.C., Samos',i:'Descobriu que os intervalos harmônicos nascem de razões simples de corda: oitava 2:1, quinta 3:2, quarta 4:3.',b:'Número que soa: a matemática como música do ser, exatamente o Eco do Codex.'},
- {n:'Fratura',s:'Eu e não-eu',e:'A primeira linha que separa dentro e fora. Ferida e condição de todo encontro.',
+  l:'No começo era a Palavra. Deus cria falando, e palavra é som, é vibração. O mundo nasceu como um canto.',p:'Qual é o ritmo do seu dia: corrido, arrastado ou no compasso certo?',
+  w:'Pitágoras',d:'c. 570-495 a.C., Grécia',i:'Percebeu que as notas que soam bonitas juntas vêm de contas simples: a corda pela metade dá a oitava (2 para 1), e dois terços dela dão a quinta (3 para 2).',b:'A matemática virou música. Para o Codex, a vida também é música: às vezes desafina, mas tem compasso.'},
+ {n:'Fratura',s:'Dividido por dentro',e:'Parte de você quer ficar, parte quer ir embora. Quer paz, mas também quer brigar. Isso não é defeito: é ser gente.',
   v:'E viu Deus que era boa a luz; e fez Deus separação entre a luz e as trevas.',r:'Gênesis 1:4',
-  l:'Criar é separar. A distinção não é defeito do mundo, é o que permite relação, conhecimento e amor.',p:'Entre quais duas partes você se sente dividido hoje?',
-  w:'René Descartes',d:'1596-1650, França',i:'Separou a coisa pensante da coisa extensa e fundou o saber moderno no "penso, logo existo".',b:'O corte sujeito/objeto torna a ciência possível e também a solidão. O Codex pede que a fratura respire.'},
- {n:'Círculo',s:'O que contém',e:'Centro, raio e limite: a forma que segura a fratura sem esmagá-la.',
+  l:'Na criação, Deus separa luz e trevas e chama isso de bom. Separar faz parte de criar. O seu conflito por dentro pode ser o começo de algo novo.',p:'Entre quais duas vontades você está dividido hoje?',
+  w:'René Descartes',d:'1596-1650, França',i:'Duvidou de tudo até achar uma certeza: "penso, logo existo". E separou a mente do corpo.',b:'Essa separação ajudou a ciência, mas deixou muita gente sentindo que mente e corpo vivem brigando. O Codex quer os dois conversando de novo.'},
+ {n:'Círculo',s:'O que te segura',e:'Família, rotina, igreja, os amigos de sempre. São os círculos que te seguram quando tudo balança. Podem ser abrigo ou prisão.',
   v:'Ele é o que está assentado sobre o globo da terra.',r:'Isaías 40:22',
-  l:'O hebraico fala do "círculo" da terra. O divino como aquele que contém o todo, não como prisão, mas como casa.',p:'Seu círculo interior hoje é peneira, jaula ou sala de estar?',
-  w:'Arquimedes',d:'c. 287-212 a.C., Siracusa',i:'Cercou o círculo com polígonos de 96 lados e provou que π fica entre 3 10/71 e 3 1/7.',b:'Conter o incomensurável sem esgotá-lo: o gesto do Círculo e o gesto da fé madura.'},
- {n:'Portais Primos',s:'Limiares indivisíveis',e:'Eventos que não se dividem em partes menores e redesenham a vida: o antes e o depois.',
+  l:'No hebraico, Deus está assentado sobre o "círculo" da terra: Ele segura o todo. Os seus círculos também deveriam ser casa, não cela.',p:'A sua rotina hoje é abrigo ou é gaiola?',
+  w:'Arquimedes',d:'c. 287-212 a.C., Siracusa',i:'Calculou o valor de pi cercando o círculo com polígonos de 96 lados, há mais de dois mil anos, sem calculadora.',b:'Ele nunca chegou ao número exato, mas chegou bem perto. Assim é a fé madura: abraça o mistério sem precisar esgotá-lo.'},
+ {n:'Portais',s:'Antes e depois',e:'O dia do casamento, da demissão, do diagnóstico, do nascimento de um filho. Tem dia que divide a vida em antes e depois.',
   v:'Estreita é a porta, e apertado o caminho que leva à vida, e poucos há que a encontrem.',r:'Mateus 7:14',
-  l:'A porta estreita não é castigo: é o limiar que exige atravessar inteiro. Ninguém passa por ela pela metade.',p:'Qual foi um portal da sua vida: dado, escolhido ou revelado?',
-  w:'Euclides',d:'c. 300 a.C., Alexandria',i:'Nos Elementos, livro IX, provou que os números primos são infinitos.',b:'Sempre haverá um próximo portal indivisível. A vida nunca esgota seus limiares.'},
- {n:'Borda Perigosa',s:'O limite da capacidade',e:'Onde corpo, mente ou espírito não aguentam muito mais sem dano real.',
+  l:'A porta é estreita porque não dá para passar carregando tudo. Todo portal pede que a gente largue alguma coisa.',p:'Qual foi o dia que dividiu a sua vida em antes e depois?',
+  w:'Euclides',d:'c. 300 a.C., Alexandria',i:'Provou, há uns 2300 anos, que os números primos nunca acabam: sempre existe mais um.',b:'Primos são números que não se dividem. Os grandes dias da vida também não: não dá para viver pela metade. E sempre vai haver um próximo.'},
+ {n:'Borda',s:'No limite',e:'Quando o copo está cheio até a boca e qualquer gota derrama. Aquele cansaço que nem o fim de semana resolve.',
   v:'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.',r:'2 Coríntios 12:9',
-  l:'Paulo não glorifica o colapso: reconhece o limite e encontra nele graça. Na borda, menos vergonha e mais cuidado.',p:'Em que borda você está, e qual pequeno círculo pode te segurar?',
-  w:'Blaise Pascal',d:'1623-1662, França',i:'Matemático e místico, escreveu que o homem é um caniço, o mais frágil da natureza, mas um caniço pensante.',b:'Lucidez à beira do abismo, entre dois infinitos. Fragilidade reconhecida não é derrota.'},
- {n:'Orientação',s:'A bússola interior',e:'Três eixos: verdade ou negação, cuidado ou exploração, reverência ou desprezo.',
+  l:'Paulo não fingiu ser forte. Admitiu a fraqueza e ali encontrou a graça. No limite, a resposta não é vergonha: é cuidado.',p:'Qual é a gota que está para derramar o seu copo?',
+  w:'Blaise Pascal',d:'1623-1662, França',i:'Gênio da matemática e homem de fé, escreveu que o ser humano é um caniço, a coisa mais frágil da natureza, mas um caniço que pensa.',b:'Ser frágil não é derrota, é ser humano. Reconhecer o limite é o primeiro passo para ser cuidado.'},
+ {n:'Bússola',s:'Para onde você aponta',e:'Três perguntas para qualquer decisão: isso é verdade? Isso cuida de alguém? Isso respeita o que é sagrado?',
   v:'Que pratiques a justiça, e ames a beneficência, e andes humildemente com o teu Deus.',r:'Miqueias 6:8',
-  l:'O profeta resume a vida em três direções. São os três eixos do Codex: verdade, cuidado e reverência.',p:'Para onde sua agulha aponta quando você não mente para si?',
-  w:'Immanuel Kant',d:'1724-1804, Königsberg',i:'Disse que duas coisas enchem a alma de admiração crescente: o céu estrelado acima e a lei moral dentro de nós.',b:'Reverência pelo cosmos e consciência moral: os dois polos da bússola.'},
- {n:'A Trama',s:'Fios entrelaçados',e:'Você é um fio entre muitos, ligado a ancestrais, pares e sistemas.',
+  l:'O profeta resume tudo em três: fazer o que é justo, amar a bondade e andar humilde com Deus. É a bússola do Codex.',p:'Quando ninguém está olhando, para onde a sua bússola aponta?',
+  w:'Immanuel Kant',d:'1724-1804, Alemanha',i:'Escreveu que duas coisas o enchiam de admiração: o céu estrelado lá em cima e a consciência aqui dentro.',b:'Olhar para o céu e escutar a consciência: os dois lados da mesma bússola.'},
+ {n:'Trama',s:'Ninguém é uma ilha',e:'Você carrega o jeito da sua avó, as manias do seu pai, as dores da sua família. E o que você faz chega nos outros.',
   v:'O cordão de três dobras não se quebra tão depressa.',r:'Eclesiastes 4:12',
-  l:'Ninguém resiste sozinho por muito tempo. A força está no entrelaçamento, não no fio isolado.',p:'Qual padrão herdado você quer continuar, e qual quer interromper?',
-  w:'Martin Buber',d:'1878-1965, Viena e Jerusalém',i:'Em "Eu e Tu" (1923) mostrou que a vida real é encontro: o outro não é objeto, é um Tu.',b:'Na Trama, cada fio é um Tu. Cuidar do fio alheio é cuidar do tecido inteiro.'},
- {n:'Sofrimento e Sombra',s:'O que dói e o que se esconde',e:'Sofrimento é material perigoso; sombra é tudo o que você recusa ver como seu.',
+  l:'Um cordão de três fios não arrebenta fácil. Sozinho a gente quebra; entrelaçado, aguenta.',p:'Que herança da sua família você quer continuar, e qual quer que pare em você?',
+  w:'Martin Buber',d:'1878-1965, Áustria e Israel',i:'Ensinou que a vida de verdade acontece no encontro: quando o outro deixa de ser "aquele ali" e vira "você".',b:'Na Trama, cada pessoa é um "você". Cuidar do fio do outro é cuidar do tecido inteiro.'},
+ {n:'Sombra',s:'O que a gente esconde',e:'Inveja, raiva, mágoa, aquela vontade que dá vergonha. O que a gente varre para debaixo do tapete não some: cresce.',
   v:'Porque não faço o bem que quero, mas o mal que não quero esse faço.',r:'Romanos 7:19',
-  l:'Paulo confessa sua sombra sem disfarce. Ver é o primeiro movimento; depois vêm conter, integrar e soltar.',p:'O que em você precisa ser visto, sem julgamento, hoje?',
-  w:'Carl Gustav Jung',d:'1875-1961, Suíça',i:'Chamou de sombra a parte da psique que não admitimos e ensinou que integrá-la é caminho de inteireza.',b:'Acender a luz num cômodo da casa que fingíamos não existir.'},
- {n:'Morte e Retorno',s:'O último portal',e:'O fim do círculo do corpo, e o que continua: matéria, memória, trama, mistério.',
+  l:'Até Paulo confessou: faço o mal que não quero. Admitir não é aprovar. É acender a luz naquele quarto que a gente fingia que não existia.',p:'O que você sente mas tem vergonha de admitir?',
+  w:'Carl Gustav Jung',d:'1875-1961, Suíça',i:'Chamou de sombra a parte de nós que a gente não quer ver, e mostrou que ela aparece quando menos esperamos.',b:'Quem conhece a própria sombra julga menos os outros e se assusta menos consigo mesmo.'},
+ {n:'Retorno',s:'A última porta',e:'Todo mundo vai passar por ela. Pensar nisso não é mórbido: ajuda a lembrar o que importa de verdade.',
   v:'E o pó volte à terra, como o era, e o espírito volte a Deus, que o deu.',r:'Eclesiastes 12:7',
-  l:'O texto fala de retorno, não de aniquilação: cada parte volta à sua origem. O Codex chama isso de volta ao Zero.',p:'O que você espera que digam de você, em poucas linhas honestas?',
-  w:'Agostinho de Hipona',d:'354-430, Norte da África',i:'Nas Confissões escreveu que nosso coração é inquieto até repousar em Deus, e pensou o tempo como distensão da alma.',b:'A inquietude como bússola de retorno: viver sabendo que o fio termina, e para onde volta.'},
- {n:'Números e Geometria',s:'O padrão sob o padrão',e:'Ponto, círculo, triângulo, quadrado, espiral; primos como eventos indivisíveis.',
+  l:'O pó volta à terra e o espírito volta a Deus. O texto não fala em sumir: fala em voltar para casa.',p:'Se contassem a sua vida em três frases, o que você gostaria que dissessem?',
+  w:'Agostinho de Hipona',d:'354-430, Norte da África',i:'Escreveu que o nosso coração vive inquieto até descansar em Deus.',b:'A inquietação não é castigo, é bússola: ela aponta para casa.'},
+ {n:'Números',s:'A ordem escondida',e:'Sete dias, doze meses, a Trindade. Os números da fé não são mágica: são padrões que a gente reconhece na própria vida.',
   v:'Tu dispuseste todas as coisas com medida, número e peso.',r:'Sabedoria 11:20',
-  l:'A tradição bíblica já via a criação como ordem mensurável. Números aqui são lentes, nunca algemas.',p:'Que número tem sentido vivo na sua história?',
-  w:'Kurt Gödel',d:'1906-1978, Viena e Princeton',i:'Em 1931 provou que todo sistema formal consistente que contém a aritmética tem verdades que não consegue provar.',b:'Nenhum mapa se fecha sobre si mesmo. Por isso o Codex é aberto.'}
+  l:'Deus fez tudo com medida, número e peso. Existe ordem no mundo, mesmo quando a sua vida parece uma bagunça.',p:'Tem algum número ou data que marcou a sua história?',
+  w:'Kurt Gödel',d:'1906-1978, Áustria e EUA',i:'Provou em 1931 que nenhum sistema de regras, por mais perfeito, consegue provar todas as verdades que contém.',b:'Sempre sobra mistério. Por isso o Codex é aberto: nenhuma explicação fecha Deus numa caixa.'}
 ];
 const ICON=i=>SV(SIG[i]);
-const BREATH=SV(SIG[2]);
-$('#breath-ico').innerHTML=BREATH;
-
+$('#breath-ico').innerHTML=SV(SIG[2]);
 const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);
 const T=doy%12;
 $('#today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 
-/* storage: conta (db privado) com fallback local */
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),mode:'local'};
-let col=null,progRef=null,progBusy=Promise.resolve();
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),ciclos:lsGet('sds-ciclos',0),perfil:lsGet('sds-perfil',null),mapa:lsGet('sds-mapa',null)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const ASSIN='\n\nDivino Saber · Sociedade do Divino Saber';
+async function share(text){
+ try{if(window.SDSNative&&SDSNative.share){SDSNative.share(text);return}
+  if(navigator.share){await navigator.share({text});return}
+  await navigator.clipboard.writeText(text);toast('Texto copiado. É só colar onde quiser.')}catch(e){if(e&&e.name!='AbortError')toast('Não foi possível compartilhar agora')}}
 
 /* nav */
 const TABS=[['hoje','Hoje',SIG[1]],['mente','Mente',SIG[11]],['espirito','Espírito',SIG[2]],['corpo','Corpo',SIG[4]],['diario','Diário',SIG[8]]];
@@ -259,85 +272,167 @@ window.addEventListener('hashchange',show);
 
 /* hoje */
 const c=C[T];
-$('#hero').innerHTML=`<div><small>Conceito ${T+1} de 12</small><h1>${c.n}</h1><p>${c.e}</p></div><div class="sg">${ICON(T)}</div>`;
-const verseHTML=(x,i)=>`<p class="verse">“${x.v}”</p><p class="ref">${x.r}</p><div class="lens"><strong>Pela lente do Codex.</strong> ${x.l}</div><p class="q">${x.p}</p>`;
-$('#h-verse').innerHTML=verseHTML(c,T);
-$('#h-thinker').innerHTML=`<div class="row"><div class="ico" aria-hidden="true">${ICON(T)}</div><div><h3>${c.w}</h3><p class="ref">${c.d}</p></div></div><p style="margin:10px 0 0">${c.i}</p><p style="margin:12px 0 0"><button class="btn ghost" data-go="mente">Abrir a trilha</button></p>`;
-const WH={
- 'Círculo':'Você está repetindo um padrão. Este círculo respira ou virou jaula? Mude um único elemento da rotina e observe.',
- 'Portal':'Um antes e um depois estão se formando. Antes de decidir, fale com honestidade com uma pessoa de confiança.',
- 'Borda':'Você está no seu limite. Nenhuma decisão final agora. Primeiro: descanso, água, uma pessoa. Uma hora de cada vez.',
- 'Fratura':'Duas partes suas puxam em direções opostas. Deixe as duas falarem no papel antes de escolher.',
- 'Sombra':'Algo que você evita está pedindo luz. Admita para si o que sente, sem precisar agir sobre isso.',
- 'Trama':'Isto não é só seu. Quem mais é tocado por esta escolha? Onde seu fio pode ser um pouco menos nocivo?'};
-$('#where').innerHTML=Object.keys(WH).map(k=>`<button class="chip" aria-pressed="false" data-w="${k}">${k}</button>`).join('');
-let whereSel=null;
-function renderWhere(){document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==whereSel));
- $('#where-out').innerHTML=whereSel?`<div class="lens">${WH[whereSel]}</div><label class="f" for="step">Um pequeno passo em direção à verdade, ao cuidado e à reverência</label><textarea id="step" placeholder="Ex.: hoje à noite descanso antes de responder"></textarea><p style="margin:10px 0 0"><button class="btn" id="step-save">Guardar o passo</button></p>`:''}
+$('#hero').innerHTML=`<div><small>${c.n} · ${T+1} de 12</small><h1>${c.s}</h1><p>${c.e}</p></div><div class="sg">${ICON(T)}</div>`;
+const verseHTML=x=>`<p class="verse">“${x.v}”</p><p class="ref">${x.r}</p><div class="lens"><strong>Na prática.</strong> ${x.l}</div><p class="q">${x.p}</p>`;
+const verseShare=x=>`“${x.v}”\n(${x.r})\n\n${x.l}\n\n${x.p}${ASSIN}`;
+$('#h-verse').innerHTML=verseHTML(c);
+$('#h-thinker').innerHTML=`<div class="row"><div class="ico" aria-hidden="true">${ICON(T)}</div><div><h3>${c.w}</h3><p class="ref">${c.d}</p></div></div><p style="margin:10px 0 0">${c.i}</p><p style="margin:12px 0 0"><button class="btn ghost" data-go="mente">Ver os 12 pensadores</button></p>`;
 
-/* mente e espírito */
-function renderMente(){const n=Object.values(S.prog).filter(Boolean).length;
- $('#prog').style.width=(n/12*100)+'%';$('#prog-t').textContent=`${n} de 12 estudados`;
- $('#thinkers').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.w}</h3><span>${i+1} · ${x.n} · ${x.d}</span></div>${S.prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${x.i}</p><div class="lens"><strong>Ponte com o Codex.</strong> ${x.b}</div><p class="ref" style="margin-top:12px">${x.n}: ${x.e}</p><p style="margin:12px 0 0"><button class="btn ${S.prog[i]?'ghost':''}" data-study="${i}">${S.prog[i]?'Desmarcar':'Marcar como estudado'}</button></p></div></details>`).join('')}
-$('#verses').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.n}</h3><span>${x.r}</span></div></summary><div class="in">${verseHTML(x,i)}</div></details>`).join('');
+/* teste: descubra onde você está no mapa */
+const AREAS={
+ borda:{c:6,t:'Você está no limite',n:'Borda',d:'O copo está cheio até a boca. Você vem dando conta de tudo, mas o corpo e a cabeça estão pedindo socorro. Não é fraqueza: é sinal de que algo precisa mudar antes de quebrar.',
+  v:'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.',r:'2 Coríntios 12:9',
+  s:['Hoje, durma meia hora mais cedo, mesmo que fique coisa por fazer.','Mande para alguém de confiança: "tô cansado, posso te ligar?"','Nada de decisão grande nesta semana. Primeiro respirar, depois decidir.']},
+ circulo:{c:4,t:'Você está no piloto automático',n:'Círculo',d:'Acorda, trabalha, resolve, dorme, repete. A rotina te segura, e isso é bom, mas talvez tenha virado gaiola. A vida está rodando, só que sem você perceber.',
+  v:'As misericórdias do Senhor são a causa de não sermos consumidos; novas são cada manhã.',r:'Lamentações 3:22-23',
+  s:['Mude uma coisa pequena hoje: outro caminho, outra música, outro horário.','Faça uma refeição sem celular, agradecendo de verdade.','Pergunte-se à noite: o que hoje foi diferente de ontem?']},
+ portal:{c:5,t:'Você está diante de uma porta',n:'Portal',d:'Alguma coisa grande está acontecendo ou para acontecer: emprego, mudança, relação, fé. Dá medo porque, depois de passar, não tem volta. E tudo bem: portas existem para ser atravessadas.',
+  v:'Esforça-te, e tem bom ânimo; não temas, nem te espantes; porque o Senhor teu Deus é contigo, por onde quer que andares.',r:'Josué 1:9',
+  s:['Escreva numa frase: o que eu ganho e o que eu deixo se atravessar?','Converse com uma pessoa que já passou por algo parecido.','Escolha uma data para decidir, em vez de adiar sem fim.']},
+ fratura:{c:3,t:'Você está dividido',n:'Fratura',d:'Uma parte de você quer uma coisa, outra parte quer o contrário. Ficar ou ir, perdoar ou cobrar, insistir ou largar. Isso cansa, mas também mostra que você leva a vida a sério.',
+  v:'Se algum de vós tem falta de sabedoria, peça-a a Deus, que a todos dá liberalmente.',r:'Tiago 1:5',
+  s:['Pegue um papel e deixe cada lado falar: "uma parte de mim diz... outra diz..."','Você não precisa decidir hoje. Dê um prazo para a resposta.','Ore pedindo sabedoria, não uma resposta pronta.']},
+ sombra:{c:9,t:'Tem algo pedindo luz',n:'Sombra',d:'Uma mágoa, uma raiva, uma inveja ou uma vergonha está agindo por trás das cortinas. Você reage e depois nem entende por quê. O que a gente esconde não some: só cresce no escuro.',
+  v:'Sonda-me, ó Deus, e conhece o meu coração; prova-me, e conhece os meus pensamentos.',r:'Salmo 139:23',
+  s:['Escreva o que você sente, sem se julgar. Ninguém vai ler.','Diga em voz baixa: "isso também é meu, mas não manda em mim".','Se pesar demais, procure alguém para conversar: pastor, padre, terapeuta, amigo.']},
+ trama:{c:8,t:'Você está carregando os outros',n:'Trama',d:'O problema nem é seu, mas o peso está nas suas costas: família, filhos, trabalho, amigos. Cuidar é bonito, mas ninguém aguenta carregar todo mundo sozinho.',
+  v:'Levai as cargas uns dos outros, e assim cumprireis a lei de Cristo.',r:'Gálatas 6:2',
+  s:['Liste o que é seu e o que é do outro. Devolva o que não é seu.','Peça ajuda para uma tarefa nesta semana. Pedir também é cuidar.','Reserve meia hora só para você, sem culpa.']}
+};
+const QS=[
+ ['Como foi a sua última semana?',[['Igual às outras: acorda, trabalha, dorme, repete.','circulo'],['Aconteceu ou está para acontecer algo grande.','portal'],['Corrida demais, sem tempo nem para respirar.','borda'],['Fiquei dividido, sem saber o que fazer.','fratura'],['Tive reações que nem eu entendi.','sombra'],['Girou em torno dos problemas dos outros.','trama']]],
+ ['Como você tem dormido?',[['Normal, no automático.','circulo'],['Mal, pensando numa mudança que vem aí.','portal'],['Pouco. Acordo já cansado.','borda'],['Fico rolando na cama pesando prós e contras.','fratura'],['Acordo de madrugada lembrando coisas que prefiro esquecer.','sombra'],['Durmo preocupado com alguém.','trama']]],
+ ['Se um amigo perguntasse "e aí, tudo bem?", a resposta sincera seria:',[['Tudo na mesma.','circulo'],['Tô num momento de virada.','portal'],['Tô no limite, mas vou levando.','borda'],['Sei lá, tô dividido.','fratura'],['Tô bem... (mas não tô).','sombra'],['Eu tô bem, o problema é lá em casa.','trama']]],
+ ['O que mais ocupa a sua cabeça hoje?',[['As contas e a rotina.','circulo'],['Uma mudança: emprego, cidade, relação ou fé.','portal'],['Conseguir dar conta de tudo.','borda'],['Uma escolha entre dois caminhos.','fratura'],['Uma mágoa ou raiva que não conto para ninguém.','sombra'],['Um parente, um filho ou um colega.','trama']]],
+ ['Quando o celular vibra, o que você sente?',[['Tédio. Mais do mesmo.','circulo'],['Expectativa: pode ser a notícia.','portal'],['Um aperto no peito: mais uma cobrança.','borda'],['Vontade de não responder.','sombra'],['Medo de ter acontecido algo com alguém.','trama'],['Depende de quem é, fico dividido.','fratura']]],
+ ['Qual ditado combina mais com você agora?',[['Em time que está ganhando não se mexe.','circulo'],['Quem não arrisca não petisca.','portal'],['Devagar com o andor que o santo é de barro.','borda'],['Nem tanto ao céu, nem tanto à terra.','fratura'],['Roupa suja se lava em casa.','sombra'],['Uma andorinha só não faz verão.','trama']]],
+ ['O que você mais precisa ouvir hoje?',[['Você pode mudar uma coisa pequena.','circulo'],['Pode atravessar, você não vai sozinho.','portal'],['Pode parar e descansar.','borda'],['Você não precisa decidir hoje.','fratura'],['O que você sente não faz de você uma pessoa ruim.','sombra'],['Você não precisa carregar todo mundo.','trama']]]
+];
+let Q=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quizStart(){Q={i:0,sc:{},hist:[],ops:QS.map(q=>shuffle(q[1]))};renderQuiz()}
+function quizResult(){const pri=['borda','sombra','portal','fratura','trama','circulo'];
+ const rank=pri.slice().sort((a,b)=>(Q.sc[b]||0)-(Q.sc[a]||0)||pri.indexOf(a)-pri.indexOf(b));
+ S.mapa={a:rank[0],b:(Q.sc[rank[1]]||0)>=2?rank[1]:null,t:Date.now()};lsSet('sds-mapa',S.mapa);Q=null;renderQuiz()}
+function renderQuiz(){const el=$('#quiz');
+ if(Q){const [q]=QS[Q.i];el.innerHTML=`<p class="lbl"><b>Mapa</b> Pergunta ${Q.i+1} de ${QS.length}</p><div class="bar"><i style="width:${Q.i/QS.length*100}%"></i></div><p class="qtext">${q}</p>${Q.ops[Q.i].map((o,k)=>`<button class="opt" data-opt="${k}">${o[0]}</button>`).join('')}<div class="btns">${Q.i?'<button class="link" id="q-back">Voltar</button>':''}<button class="link" id="q-quit" style="margin-left:auto">Sair do teste</button></div>`;return}
+ if(S.mapa){const A=AREAS[S.mapa.a],B=S.mapa.b&&AREAS[S.mapa.b];
+  const quando=new Date(S.mapa.t).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+  el.innerHTML=`<p class="lbl"><b>Seu mapa</b> resultado de ${quando}</p><div class="res"><div class="ico" aria-hidden="true">${ICON(A.c)}</div><div><h2>${A.t}</h2><span class="tag">Lugar no mapa: ${A.n}</span></div></div><p style="margin:12px 0 0">${A.d}</p>
+   <div class="lens"><p class="verse" style="font-size:19px;margin:0">“${A.v}”</p><p class="ref" style="margin:4px 0 0">${A.r}</p></div>
+   <p class="q">Três passos pequenos para esta semana</p><ul class="steps">${A.s.map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${B?`<p class="note">Também apareceu forte no seu teste: <strong>${B.n}</strong>. ${B.t}.</p>`:''}
+   ${S.mapa.a=='borda'?'<p class="note">Se o peso estiver grande demais, ligue para o <a href="tel:188" style="color:var(--ver)">CVV 188</a>, 24h e de graça.</p>':''}
+   <label class="f" for="step">Qual destes passos você vai dar? Escreva com suas palavras.</label><textarea id="step" rows="2"></textarea>
+   <div class="btns"><button class="btn" id="step-save">Guardar no diário</button><button class="btn ghost" id="share-map">Compartilhar</button><button class="link" id="q-start">Refazer o teste</button></div>`;return}
+ el.innerHTML=`<p class="lbl"><b>Mapa</b> Teste de 2 minutos</p><h2>Descubra onde você está no Mapa</h2><p style="margin:8px 0 0">Sete perguntas sobre a sua semana, o seu sono e o que passa pela sua cabeça. No fim, você descobre em que ponto do caminho está e recebe passos práticos para hoje.</p><div class="btns"><button class="btn" id="q-start">Fazer o teste</button></div>`}
 
-/* corpo */
+/* mente */
+function renderMente(){const op=[...document.querySelectorAll('#thinkers details')].map(d=>d.open);const n=C.filter((x,i)=>S.prog[i]).length;
+ $('#prog').style.width=(n/12*100)+'%';$('#prog-t').textContent=`${n} de 12 estudados`+(S.ciclos?` · ${S.ciclos} ${S.ciclos>1?'ciclos completos':'ciclo completo'}`:'');
+ $('#cycle').innerHTML=n==12?`<div class="card seal"><div class="ico" aria-hidden="true">${ICON(11)}</div><h2>Ciclo completo</h2><p style="margin:8px 0 0">Você percorreu os 12 conceitos do Codex, do Zero aos Números. Como as estações, o caminho recomeça, e cada volta é mais funda que a anterior.</p><div class="btns" style="justify-content:center"><button class="btn" id="cycle-new">Começar novo ciclo</button><button class="btn ghost" id="cycle-share">Compartilhar</button></div></div>`:'';
+ $('#thinkers').innerHTML=C.map((x,i)=>`<details ${(op.length?op[i]:i==T)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.w}</h3><span>${i+1} · ${x.n} · ${x.d}</span></div>${S.prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${x.i}</p><div class="lens"><strong>E o que isso tem a ver com a fé?</strong> ${x.b}</div><p class="ref" style="margin-top:12px">${x.n}: ${x.e}</p><p style="margin:12px 0 0"><button class="btn ${S.prog[i]?'ghost':''}" data-study="${i}">${S.prog[i]?'Desmarcar':'Marcar como estudado'}</button></p></div></details>`).join('')}
+$('#verses').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.s}</h3><span>${x.r}</span></div></summary><div class="in">${verseHTML(x)}<button class="btn ghost" data-sharev="${i}">Compartilhar</button></div></details>`).join('');
+
+/* corpo: perfil e jornada */
+const FAIXAS=[[0,17,'Juventude','até 17 anos'],[18,29,'Começo da vida adulta','18 a 29 anos'],[30,44,'Meio da caminhada','30 a 44 anos'],[45,59,'Maturidade','45 a 59 anos'],[60,130,'Sabedoria','60 anos ou mais']];
+const faixa=id=>FAIXAS.findIndex(f=>id>=f[0]&&id<=f[1]);
+const J=[
+ [['Corpo em movimento','Todo dia','Uma hora por dia de algo que mexe o corpo: bola, bicicleta, dança, brincadeira. Corpo que se mexe aprende melhor e dorme melhor.','Eu te louvarei, porque de um modo tão maravilhoso fui feito. Salmo 139:14'],
+  ['Celular fora do quarto','Toda noite','Deixe o celular carregando fora do quarto. Sono é quando o corpo cresce e a cabeça se organiza.','Em paz também me deitarei e dormirei. Salmo 4:8'],
+  ['Quem sou eu fora da tela?','10 min','Escreva três coisas que você gosta em você e que nenhuma rede social mostra.','O homem vê o que está diante dos olhos, porém o Senhor olha para o coração. 1 Samuel 16:7']],
+ [['Energia com rumo','3 vezes por semana','Escolha um exercício que dê prazer: futebol, corrida, dança, academia. Força e fôlego agora são reserva para a vida inteira.','Todo o atleta em tudo se domina. 1 Coríntios 9:25'],
+  ['Meia hora sem tela antes de dormir','Toda noite','Troque o celular por um livro, uma conversa ou uma oração curta. O descanso começa antes de deitar.','Em paz também me deitarei e dormirei. Salmo 4:8'],
+  ['Comer com presença','1 refeição por dia','Uma refeição sem celular, comendo devagar e agradecendo de verdade pelo prato.','O pão nosso de cada dia nos dá hoje. Mateus 6:11']],
+ [['Pausa de 5 minutos','A cada 2 horas','Levante, alongue as costas e o pescoço, beba água. Quem cuida de tanta gente precisa cuidar da própria coluna.','Vinde vós, à parte, e repousai um pouco. Marcos 6:31'],
+  ['Caminhada com conversa','2 vezes por semana','Caminhe 20 minutos com filho, cônjuge ou amigo. O corpo se mexe e a relação também.','Melhor é serem dois do que um. Eclesiastes 4:9'],
+  ['Descanso é mandamento','1 vez por semana','Reserve meio dia sem trabalho, sem cobrança e sem culpa. Até Deus descansou no sétimo dia.','Lembra-te do dia do sábado, para o santificar. Êxodo 20:8']],
+ [['Força que sustenta','2 vezes por semana','Exercícios de força: agachar, subir escada, carregar peso leve. Músculo forte protege osso, coluna e independência.','Os que esperam no Senhor renovarão as forças. Isaías 40:31'],
+  ['Check-up sem medo','1 vez por ano','Marque os exames recomendados para a sua idade. Saber cedo é cuidar do templo, não falta de fé.','Não sabeis vós que sois o templo de Deus? 1 Coríntios 3:16'],
+  ['Pensar no legado','15 min por semana','Escreva o que você quer deixar para quem vem depois: valores, histórias, um jeito de viver.','Ensina-nos a contar os nossos dias, de tal maneira que alcancemos corações sábios. Salmo 90:12']],
+ [['Passos firmes','Todo dia','Caminhe um pouco todo dia e treine o equilíbrio: ficar num pé só, segurando na pia. Equilíbrio evita quedas e garante liberdade.','Firmou os meus pés sobre uma rocha. Salmo 40:2'],
+  ['Memória viva','1 vez por semana','Conte uma história da família para alguém mais novo. A memória exercitada fica forte, e a história não se perde.','Não me desampares, até que tenha anunciado a tua força a esta geração. Salmo 71:18'],
+  ['Mesa cheia','1 vez por semana','Marque um café, um almoço ou uma visita. Solidão também adoece o corpo.','Eis quão bom e quão suave é que os irmãos vivam em união. Salmo 133:1']]
+];
+const JG={
+ Mulher:[['Respeitar os ciclos','Todo mês','Perceba como a sua energia muda ao longo do mês e organize o que der em volta disso, sem culpa nos dias mais lentos.','Tudo tem o seu tempo determinado. Eclesiastes 3:1'],
+  ['Atravessar a menopausa','Nesta fase','A menopausa é um portal: o corpo muda, e não é o fim de nada. Converse com a ginecologista sobre sintomas e cuidados.','Eis que faço uma coisa nova. Isaías 43:19']],
+ Homem:[['Pedir ajuda é força','Sempre','Ir ao médico e falar do que sente não diminui ninguém. Jesus chorou diante do túmulo do amigo.','Jesus chorou. João 11:35'],
+  ['Coração e próstata em dia','1 vez por ano','A partir desta fase, converse com o médico sobre exames de coração e próstata. Cuidar cedo é coragem.','Guarda o teu coração, porque dele procedem as saídas da vida. Provérbios 4:23']]
+};
+function jornada(){const p=S.perfil;if(!p)return[];const f=faixa(p.idade);let l=J[f].slice();
+ if(JG[p.genero]){l.push(p.genero=='Mulher'?(p.idade>=45?JG.Mulher[1]:p.idade>=12?JG.Mulher[0]:null):(p.idade>=45?JG.Homem[1]:p.idade>=18?JG.Homem[0]:null))}
+ return l.filter(Boolean)}
+let editPerfil=false;
+function renderCorpo(){const p=S.perfil,el=$('#perfil');
+ if(!p||editPerfil){el.innerHTML=`<p class="lbl"><b>Sua jornada</b> Leva 10 segundos</p><h2>Conte um pouco sobre você</h2><p style="margin:8px 0 0">Corpo e espírito andam juntos. A sua idade e o seu momento de vida guiam as práticas que aparecem para você.</p>
+  <label class="f" for="idade">Sua idade</label><input type="number" id="idade" inputmode="numeric" min="8" max="120" value="${p?esc(p.idade):''}">
+  <p class="f" style="margin:12px 0 6px;font-size:14px;color:var(--mute)">Você é</p><div class="chips" id="gen">${['Mulher','Homem','Prefiro não dizer'].map(g=>`<button class="chip" data-gen="${g}" aria-pressed="${p&&p.genero==g}">${g}</button>`).join('')}</div>
+  <div class="btns"><button class="btn" id="perfil-save">Montar minha jornada</button>${p?'<button class="link" id="perfil-cancel">Cancelar</button>':''}</div><p class="note">Fica guardado só neste celular.</p>`;$('#jornada').innerHTML='';return}
+ const f=FAIXAS[faixa(p.idade)];
+ el.innerHTML=`<p class="lbl"><b>Sua jornada</b> ${f[3]}${p.genero!='Prefiro não dizer'?' · '+p.genero:''}</p><h2>${f[2]}</h2><p style="margin:8px 0 0">Práticas escolhidas para o seu momento. Cada uma vem com uma palavra para lembrar que cuidar do corpo também é oração.</p><div class="btns"><button class="link" id="perfil-edit">Alterar idade ou gênero</button></div>`;
+ $('#jornada').innerHTML=jornada().map(x=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${ICON(4)}</div><div><h3>${x[0]}</h3><p class="ref">${x[1]}</p></div></div><p style="margin:10px 0 0">${x[2]}</p><div class="lens" style="font:italic 500 17px/1.4 'EB Garamond',serif">${x[3]}</div></div>`).join('')}
 const PR=[
- ['Ritual da manhã',SIG[7],'2 min · Orientação','Ao acordar, antes do telefone, diga a frase de orientação. Não é voto heroico: é inclinar a agulha alguns graus.'],
- ['Círculo no tempo',SIG[4],'5 min · Círculo','Escolha um hábito com sentido e repita no mesmo horário: café em silêncio, três linhas no caderno, um obrigado.'],
- ['Caminhada de reverência',SIG[0],'10 min · Zero','Caminhe sem fones. Note o céu, uma árvore, o próprio passo. Diga baixinho: sou pequeno, e mesmo assim estou aqui.'],
- ['Sábado digital',SIG[9],'Meio dia · Sombra','Desligue telas por uma tarde por semana. Observe o que aparece quando a distração cessa.'],
- ['Protocolo de borda',SIG[6],'10 min · Borda','Escreva o que você costuma fazer perto do limite, quem te ajuda e o que fará antes de qualquer decisão grande.','borda']];
-$('#practices').innerHTML=PR.map(p=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${SV(p[1])}</div><div><h3>${p[0]}</h3><p class="ref">${p[2]}</p></div></div><p style="margin:10px 0 0">${p[3]}</p>${p[4]?`<p style="margin:12px 0 0"><button class="btn ghost" data-ex="${p[4]}">Abrir no diário</button></p>`:''}</div>`).join('');
+ ['Começar o dia com propósito',SIG[7],'2 min · pela manhã','Antes de pegar o celular, diga: "Hoje vou tentar falar a verdade, cuidar de alguém e respeitar o que é sagrado."'],
+ ['Caminhada de gratidão',SIG[0],'10 min','Caminhe sem fone. Repare no céu, numa árvore, nos seus passos. Agradeça por três coisas que você viu.'],
+ ['Tarde sem tela',SIG[9],'Meio dia por semana','Desligue o celular por uma tarde. Repare no que aparece por dentro quando a distração para.'],
+ ['Plano para os dias pesados',SIG[6],'10 min','Escreva o que você costuma fazer quando está no limite, quem te ajuda e o que vai fazer antes de qualquer decisão grande.','borda']];
+$('#practices').innerHTML=PR.map(p=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${SV(p[1])}</div><div><h3>${p[0]}</h3><p class="ref">${p[2]}</p></div></div><p style="margin:10px 0 0">${p[3]}</p>${p[4]?`<p style="margin:12px 0 0"><button class="btn ghost" data-ex="${p[4]}">Escrever no diário</button></p>`:''}</div>`).join('');
 let bt=null;
-function breathStop(msg){clearTimeout(bt);bt=null;$('#bstart').textContent='Começar';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(.55)';$('#phase').textContent=msg||'Pronto quando você estiver'}
-function breathRun(){const P=[['Inspire',4,1],['Segure',2,1],['Expire',6,.55]];let cyc=0,k=0;
- const step=()=>{if(k==3){k=0;cyc++}if(cyc==5){breathStop('Minha pequena desordem faz parte de uma música maior.');return}
-  const [n,s,sc]=P[k++];$('#phase').textContent=`${n} · ${s}s`;$('#phase-n').textContent=`Ciclo ${cyc+1} de 5`;
+function breathStop(msg){clearTimeout(bt);bt=null;$('#bstart').textContent='Começar';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(.55)';$('#phase').textContent=msg||'Quando quiser, comece'}
+function breathRun(){const P=[['Puxe o ar',4,1],['Segure',2,1],['Solte devagar',6,.55]];let cyc=0,k=0;
+ const step=()=>{if(k==3){k=0;cyc++}if(cyc==5){breathStop('Pronto. Corpo e alma no mesmo compasso.');return}
+  const [n,s,sc]=P[k++];$('#phase').textContent=`${n} · ${s}s`;$('#phase-n').textContent=`Vez ${cyc+1} de 5`;
   const o=$('#orb');o.style.transitionDuration=s+'s';o.style.transform=`scale(${sc})`;bt=setTimeout(step,s*1000)};step()}
 
 /* diário */
 const EX={
- fratura:['Fratura que respira','Capítulo III',['Agora, dentro de mim, há uma fratura entre...','Uma parte de mim diz...','Outra parte de mim diz...']],
- circulos:['Mapa dos meus círculos','Capítulo IV',['Círculos que me sustentam','Círculos que me drenam ou me esmagam','Um círculo para fortalecer, suavizar ou deixar']],
- portais:['Meus portais primos','Capítulo V',['Portais que marcaram um antes e um depois','Quais foram dados, escolhidos ou revelados?']],
- borda:['Protocolo de borda','Capítulo VI',['Quando estou perto da minha borda, eu costumo...','As pessoas e práticas que de fato me ajudam são...','Antes de qualquer grande decisão, vou primeiro...']],
- codigo:['Meu código em três linhas','Capítulo VII',['Verdade ou negação: como vivo hoje','Cuidado ou exploração: como vivo hoje','Reverência ou desprezo: como vivo hoje','O código em que quero crescer']],
- trama:['Desenhando minha trama','Capítulo VIII',['O que herdei e quero continuar','O padrão que quero interromper','Onde posso agir com mais verdade, cuidado ou reverência']],
- carta:['Carta a quem dói','Capítulo IX',['À parte de mim que está sofrendo agora,']],
- linhas:['O teste das poucas linhas','Capítulo X',['Se um dia descrevessem minha vida em poucas linhas honestas, eu esperaria que dissessem...','Um passo pequeno nessa direção esta semana']],
- numeros:['Minha constelação numérica','Capítulo XI',['Números vivos para mim e o que significam']]};
+ fratura:['Quando estou dividido','Fratura',['Hoje estou dividido entre...','Uma parte de mim diz...','Outra parte de mim diz...']],
+ circulos:['Quem e o que me segura','Círculo',['Pessoas e hábitos que me fazem bem','Pessoas e hábitos que me cansam','Uma coisa que eu quero fortalecer, mudar ou largar']],
+ portais:['Os dias que mudaram minha vida','Portais',['Dias que dividiram minha vida em antes e depois','Quais eu escolhi e quais simplesmente aconteceram?']],
+ borda:['Plano para os dias pesados','Borda',['Quando estou no limite, eu costumo...','As pessoas e coisas que me ajudam de verdade são...','Antes de qualquer decisão grande, vou primeiro...']],
+ codigo:['Minha bússola em três linhas','Bússola',['Verdade: tenho sido sincero comigo e com os outros?','Cuidado: de quem tenho cuidado, e quem tenho esquecido?','Respeito ao sagrado: que espaço Deus tem tido no meu dia?','A pessoa que eu quero me tornar']],
+ trama:['Minha família e minha história','Trama',['O que herdei da minha família e quero continuar','O que herdei e quero que pare em mim','Onde posso ser mais verdadeiro ou mais cuidadoso esta semana']],
+ carta:['Carta para a parte de mim que sofre','Sombra',['Para a parte de mim que está sofrendo agora,']],
+ linhas:['Como quero ser lembrado','Retorno',['Se um dia contassem minha vida em poucas frases, eu queria que dissessem...','Um passo pequeno nessa direção esta semana']],
+ numeros:['Números e datas da minha vida','Números',['Datas e números que marcaram minha história, e o que eles significam']]};
 $('#ex').innerHTML=Object.entries(EX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-function renderForm(){const e=EX[$('#ex').value];$('#ex-src').textContent='Open Codex, '+e[1];
+function renderForm(){const e=EX[$('#ex').value];$('#ex-src').textContent='Do Open Codex: '+e[1];
  $('#exf').innerHTML=e[2].map((q,i)=>`<label class="f" for="q${i}">${q}</label><textarea id="q${i}" rows="${e[2].length==1?7:3}"></textarea>`).join('')}
-function renderDiario(){$('#mode').textContent='Guardado só neste aparelho, privado. Nada é enviado para a internet.';
- $('#count').textContent=S.entries.length?`${S.entries.length} no total`:'';
- $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl><button class="del" data-del="${esc(x.id)}">Apagar</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum registro ainda. Comece pela fratura que respira: é o exercício mais curto.</p>'}
-async function addEntry(titulo,campos){const x={t:Date.now(),titulo,campos};
- try{if(col){await col.add(x)}else{x.id='l'+x.t;S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario()}toast('Guardado no diário')}
- catch(e){toast(e&&e.code=='quota_exceeded'?'Diário cheio: apague registros antigos':'Não foi possível guardar agora')}}
-async function delEntry(id){try{if(col&&!id.startsWith('l')){await col.doc(id).delete()}else{S.entries=S.entries.filter(x=>x.id!=id);lsSet('sds-diario',S.entries);renderDiario()}}catch(e){toast('Não foi possível apagar')}}
-function saveProg(){lsSet('sds-prog',S.prog);if(progRef){const v={...S.prog};progBusy=progBusy.then(()=>progRef.set({v})).catch(()=>{})}}
+function renderDiario(){$('#count').textContent=S.entries.length?`${S.entries.length} no total`:'';
+ $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl><button class="del" data-del="${esc(x.id)}">Apagar</button></div>`).join(''):'<p class="note" style="margin:0">Nada escrito ainda. Comece por "Quando estou dividido": é o mais rápido.</p>'}
+function addEntry(titulo,campos){const x={id:'l'+Date.now(),t:Date.now(),titulo,campos};S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario();toast('Guardado no diário')}
 
 /* eventos */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){location.hash=b.dataset.tab}
  else if(b.dataset.go){location.hash=b.dataset.go}
- else if(b.dataset.w){whereSel=whereSel==b.dataset.w?null:b.dataset.w;renderWhere()}
- else if(b.id=='step-save'){const a=$('#step').value.trim();if(!a){toast('Escreva um passo, por menor que seja');return}addEntry('Passo do dia: '+whereSel,[{q:WH[whereSel],a}]);whereSel=null;renderWhere()}
- else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent='Orientação assumida hoje';b.disabled=true;toast('Agulha inclinada. Bom dia.')}
- else if(b.dataset.study!=null){const i=b.dataset.study;S.prog[i]=!S.prog[i];saveProg();renderMente()}
+ else if(b.id=='share-verse'){share(verseShare(c))}
+ else if(b.dataset.sharev!=null){share(verseShare(C[+b.dataset.sharev]))}
+ else if(b.id=='q-start'){quizStart();$('#quiz').scrollIntoView({block:'start'})}
+ else if(b.dataset.opt!=null){const a=Q.ops[Q.i][+b.dataset.opt][1];Q.sc[a]=(Q.sc[a]||0)+1;Q.hist.push(a);Q.i++;if(Q.i==QS.length)quizResult();else renderQuiz();$('#quiz').scrollIntoView({block:'start'})}
+ else if(b.id=='q-back'){Q.i--;const a=Q.hist.pop();Q.sc[a]--;renderQuiz()}
+ else if(b.id=='q-quit'){Q=null;renderQuiz()}
+ else if(b.id=='share-map'){const A=AREAS[S.mapa.a];share(`Fiz o teste "Descubra onde você está no Mapa" e deu: ${A.t}.\n\n${A.d}\n\n“${A.v}” (${A.r})${ASSIN}`)}
+ else if(b.id=='step-save'){const A=AREAS[S.mapa.a];const a=$('#step').value.trim();const campos=[{q:'Resultado do teste',a:A.t+' ('+A.n+')'}];if(a)campos.push({q:'O passo que vou dar',a});addEntry('Meu lugar no Mapa',campos);$('#step').value=''}
+ else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent='Dia começado com propósito';b.disabled=true;toast('Bom dia. Que seja um dia com sentido.')}
+ else if(b.dataset.study!=null){const i=b.dataset.study;S.prog[i]=!S.prog[i];lsSet('sds-prog',S.prog);renderMente();if(C.every((x,k)=>S.prog[k]))document.getElementById('cycle').scrollIntoView({block:'start'})}
+ else if(b.id=='cycle-new'){S.ciclos++;lsSet('sds-ciclos',S.ciclos);S.prog={};lsSet('sds-prog',S.prog);renderMente();toast('Novo ciclo começou')}
+ else if(b.id=='cycle-share'){share(`Completei o ciclo dos 12 conceitos do Open Codex no app Divino Saber: do Zero aos Números, com 12 pensadores e 12 passagens da Bíblia.${ASSIN}`)}
+ else if(b.dataset.gen){document.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
+ else if(b.id=='perfil-save'){const idade=parseInt($('#idade').value,10);const g=document.querySelector('[data-gen][aria-pressed=true]');
+  if(!(idade>=8&&idade<=120)){toast('Digite sua idade');return}if(!g){toast('Escolha uma opção');return}
+  S.perfil={idade,genero:g.dataset.gen};lsSet('sds-perfil',S.perfil);editPerfil=false;renderCorpo();toast('Sua jornada está pronta')}
+ else if(b.id=='perfil-edit'){editPerfil=true;renderCorpo()}
+ else if(b.id=='perfil-cancel'){editPerfil=false;renderCorpo()}
  else if(b.id=='bstart'){bt?breathStop():(b.textContent='Parar',breathRun())}
  else if(b.dataset.ex){$('#ex').value=b.dataset.ex;renderForm();location.hash='diario'}
- else if(b.id=='save'){e.preventDefault();const ex=EX[$('#ex').value];const campos=ex[2].map((q,i)=>({q,a:$('#q'+i).value.trim()})).filter(f=>f.a);if(!campos.length){toast('Escreva ao menos uma resposta');return}addEntry(ex[0],campos);renderForm()}
- else if(b.dataset.del){delEntry(b.dataset.del)}});
+ else if(b.id=='save'){e.preventDefault();const ex=EX[$('#ex').value];const campos=ex[2].map((q,i)=>({q,a:$('#q'+i).value.trim()})).filter(f=>f.a);if(!campos.length){toast('Escreva pelo menos uma resposta');return}addEntry(ex[0],campos);renderForm()}
+ else if(b.dataset.del){S.entries=S.entries.filter(x=>x.id!=b.dataset.del);lsSet('sds-diario',S.entries);renderDiario()}});
 $('#exf').addEventListener('submit',e=>e.preventDefault());
 $('#ex').addEventListener('change',renderForm);
-if(lsGet('sds-orient','')==new Date().toDateString()){const o=$('#orient');o.textContent='Orientação assumida hoje';o.disabled=true}
-
-renderWhere();renderMente();renderForm();renderDiario();show();
-
-
+if(lsGet('sds-orient','')==new Date().toDateString()){const o=$('#orient');o.textContent='Dia começado com propósito';o.disabled=true}
+renderQuiz();renderMente();renderCorpo();renderForm();renderDiario();show();
 }
 </script>
 </body>
