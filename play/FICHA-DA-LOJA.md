@@ -27,14 +27,23 @@ Um teste de 2 minutos, com perguntas do cotidiano: como você tem dormido, o que
 MENTE: 12 PENSADORES QUE AJUDAM A ENTENDER A FÉ
 De Pitágoras a Agostinho, de Pascal a Gödel. Cada pensador explicado em poucas linhas e ligado a uma verdade da fé. Complete a trilha dos 12 e comece um novo ciclo.
 
-ESPÍRITO: A BÍBLIA QUE CONVERSA COM A SUA VIDA
-Doze passagens, cada uma com uma leitura prática para hoje.
+A BÍBLIA COMPLETA, SEM INTERNET
+Os 66 livros na Bíblia Livre, em português do Brasil. Toque num versículo para compartilhar ou ouvir em voz alta. O app lembra onde você parou.
+
+PLANOS DE LEITURA
+Planos curtos para momentos da vida: quando a ansiedade aperta, recomeçar, luto e saudade. Um texto e uma pergunta por dia.
 
 CORPO: SEU CORPO É TEMPLO
-Informe sua idade e o app monta uma jornada para o seu momento de vida: juventude, começo da vida adulta, meio da caminhada, maturidade ou sabedoria. Cada prática vem com uma palavra bíblica, porque cuidar do corpo também é oração. Inclui respiração guiada de um minuto.
+Informe sua idade e o app monta uma jornada para o seu momento de vida: juventude, começo da vida adulta, meio da caminhada, maturidade ou sabedoria. Cada prática vem com uma palavra bíblica, porque cuidar do corpo também é oração. Registre água, sono e movimento com metas para a sua idade. Inclui respiração guiada de um minuto.
 
 DIÁRIO PESSOAL
 Nove exercícios de escrita para organizar a cabeça e o coração: quando estou dividido, quem me segura, os dias que mudaram minha vida, como quero ser lembrado.
+
+LEMBRETE E CONSTÂNCIA
+Receba a palavra do dia no horário que escolher e acompanhe seus dias seguidos de caminhada, com marcos de 7, 21 e 40 dias.
+
+LETRA GRANDE E MODO ESCURO
+Ajuste o tamanho da letra e o tema para ler com conforto.
 
 PRIVACIDADE DE VERDADE
 Sem cadastro, sem anúncios, sem rastreamento. Tudo o que você escreve fica só no seu celular. Funciona sem internet.
@@ -80,12 +89,12 @@ Este app é um apoio para a sua caminhada e não substitui acompanhamento médic
 
 ## 4. Primeira versão (teste fechado)
 
-- Arquivo a enviar: `DivinoSaber-v0.2.1-playstore.aab` (aparece na página de versões do GitHub depois que a chave for configurada).
-- Nome da versão: `0.2.1`
+- Arquivo a enviar: `DivinoSaber-v0.3.0-playstore.aab` (aparece na página de versões do GitHub depois que a chave for configurada).
+- Nome da versão: `0.3.0`
 - Notas da versão:
 ```
 <pt-BR>
-Primeira versão do Divino Saber: palavra do dia com compartilhamento, teste "Descubra onde você está no Mapa", trilha dos 12 pensadores, jornada do corpo por idade e diário pessoal.
+Primeira versão do Divino Saber: palavra do dia, Bíblia completa, planos de leitura, teste "Descubra onde você está no Mapa", pensadores, jornada do corpo, lembrete diário e diário pessoal.
 </pt-BR>
 ```
 
