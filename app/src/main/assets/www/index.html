@@ -166,7 +166,7 @@ input[type=number]{width:100%;font:16px Inter,sans-serif;color:var(--ink);backgr
     <p class="note" id="ex-src"></p>
     <form id="exf"></form>
     <p style="margin:14px 0 0"><button class="btn" id="save">Guardar no diário</button></p>
-    <p class="note">Guardado só neste celular. Nada é enviado para a internet.</p>
+    <p class="note">Guardado só neste celular. Nada é enviado para a internet. <a href="https://dreduardomarchiori.github.io/DivinoSaber/privacidade.html" style="color:var(--lapis-ink)">Política de privacidade</a></p>
   </div>
   <div class="card"><p class="lbl"><b>Registros</b> <span id="count"></span></p><div id="entries"></div></div>
 </section>
@@ -335,7 +335,7 @@ function renderMente(){const op=[...document.querySelectorAll('#thinkers details
 $('#verses').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.s}</h3><span>${x.r}</span></div></summary><div class="in">${verseHTML(x)}<button class="btn ghost" data-sharev="${i}">Compartilhar</button></div></details>`).join('');
 
 /* corpo: perfil e jornada */
-const FAIXAS=[[0,17,'Juventude','até 17 anos'],[18,29,'Começo da vida adulta','18 a 29 anos'],[30,44,'Meio da caminhada','30 a 44 anos'],[45,59,'Maturidade','45 a 59 anos'],[60,130,'Sabedoria','60 anos ou mais']];
+const FAIXAS=[[0,17,'Juventude','13 a 17 anos'],[18,29,'Começo da vida adulta','18 a 29 anos'],[30,44,'Meio da caminhada','30 a 44 anos'],[45,59,'Maturidade','45 a 59 anos'],[60,130,'Sabedoria','60 anos ou mais']];
 const faixa=id=>FAIXAS.findIndex(f=>id>=f[0]&&id<=f[1]);
 const J=[
  [['Corpo em movimento','Todo dia','Uma hora por dia de algo que mexe o corpo: bola, bicicleta, dança, brincadeira. Corpo que se mexe aprende melhor e dorme melhor.','Eu te louvarei, porque de um modo tão maravilhoso fui feito. Salmo 139:14'],
@@ -361,12 +361,12 @@ const JG={
   ['Coração e próstata em dia','1 vez por ano','A partir desta fase, converse com o médico sobre exames de coração e próstata. Cuidar cedo é coragem.','Guarda o teu coração, porque dele procedem as saídas da vida. Provérbios 4:23']]
 };
 function jornada(){const p=S.perfil;if(!p)return[];const f=faixa(p.idade);let l=J[f].slice();
- if(JG[p.genero]){l.push(p.genero=='Mulher'?(p.idade>=45?JG.Mulher[1]:p.idade>=12?JG.Mulher[0]:null):(p.idade>=45?JG.Homem[1]:p.idade>=18?JG.Homem[0]:null))}
+ if(JG[p.genero]){l.push(p.genero=='Mulher'?(p.idade>=45?JG.Mulher[1]:p.idade>=13?JG.Mulher[0]:null):(p.idade>=45?JG.Homem[1]:p.idade>=18?JG.Homem[0]:null))}
  return l.filter(Boolean)}
 let editPerfil=false;
 function renderCorpo(){const p=S.perfil,el=$('#perfil');
  if(!p||editPerfil){el.innerHTML=`<p class="lbl"><b>Sua jornada</b> Leva 10 segundos</p><h2>Conte um pouco sobre você</h2><p style="margin:8px 0 0">Corpo e espírito andam juntos. A sua idade e o seu momento de vida guiam as práticas que aparecem para você.</p>
-  <label class="f" for="idade">Sua idade</label><input type="number" id="idade" inputmode="numeric" min="8" max="120" value="${p?esc(p.idade):''}">
+  <label class="f" for="idade">Sua idade</label><input type="number" id="idade" inputmode="numeric" min="13" max="120" value="${p?esc(p.idade):''}">
   <p class="f" style="margin:12px 0 6px;font-size:14px;color:var(--mute)">Você é</p><div class="chips" id="gen">${['Mulher','Homem','Prefiro não dizer'].map(g=>`<button class="chip" data-gen="${g}" aria-pressed="${p&&p.genero==g}">${g}</button>`).join('')}</div>
   <div class="btns"><button class="btn" id="perfil-save">Montar minha jornada</button>${p?'<button class="link" id="perfil-cancel">Cancelar</button>':''}</div><p class="note">Fica guardado só neste celular.</p>`;$('#jornada').innerHTML='';return}
  const f=FAIXAS[faixa(p.idade)];
@@ -421,7 +421,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id=='cycle-share'){share(`Completei o ciclo dos 12 conceitos do Open Codex no app Divino Saber: do Zero aos Números, com 12 pensadores e 12 passagens da Bíblia.${ASSIN}`)}
  else if(b.dataset.gen){document.querySelectorAll('[data-gen]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
  else if(b.id=='perfil-save'){const idade=parseInt($('#idade').value,10);const g=document.querySelector('[data-gen][aria-pressed=true]');
-  if(!(idade>=8&&idade<=120)){toast('Digite sua idade');return}if(!g){toast('Escolha uma opção');return}
+  if(!(idade>=13&&idade<=120)){toast(idade>0&&idade<13?'O app é para maiores de 13 anos':'Digite sua idade');return}if(!g){toast('Escolha uma opção');return}
   S.perfil={idade,genero:g.dataset.gen};lsSet('sds-perfil',S.perfil);editPerfil=false;renderCorpo();toast('Sua jornada está pronta')}
  else if(b.id=='perfil-edit'){editPerfil=true;renderCorpo()}
  else if(b.id=='perfil-cancel'){editPerfil=false;renderCorpo()}

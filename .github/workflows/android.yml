@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.SDS_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -25,28 +27,56 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Com a chave de assinatura nos segredos do repositório: gera o pacote da Play Store (.aab) e um APK assinado
+      - name: Preparar chave de assinatura
+        if: env.HAS_KEY == 'true'
+        env:
+          KS_B64: ${{ secrets.SDS_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.SDS_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > sds-upload.jks
+          printf 'storeFile=sds-upload.jks\nstorePassword=%s\nkeyAlias=sds\nkeyPassword=%s\n' "$KS_PW" "$KS_PW" > keystore.properties
+
+      - name: Compilar versão assinada (Play Store)
+        if: env.HAS_KEY == 'true'
+        run: ./gradlew bundleRelease assembleRelease --no-daemon
+
       - name: Compilar APK de teste
+        if: env.HAS_KEY != 'true'
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Separar arquivos
+        run: |
+          VER=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          mkdir -p out
+          if [ "$HAS_KEY" = "true" ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "out/DivinoSaber-v${VER}-playstore.aab"
+            cp app/build/outputs/apk/release/app-release.apk "out/DivinoSaber-v${VER}.apk"
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk "out/DivinoSaber-v${VER}.apk"
+          fi
+          echo "VER=${VER}" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DivinoSaber-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: DivinoSaber-v${{ env.VER }}
+          path: out/*
 
-      # Publica o APK numa versão com link fixo (nome vem do versionName em app/build.gradle)
+      # Publica os arquivos numa versão com link fixo (nome vem do versionName em app/build.gradle)
       - name: Publicar versão
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VER=$(grep -oP "versionName '\K[^']+" app/build.gradle)
           TAG="v${VER}"
-          FILE="DivinoSaber-${TAG}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$FILE"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$FILE" --clobber
+            gh release upload "$TAG" out/* --clobber
           else
-            gh release create "$TAG" "$FILE" --target "$GITHUB_SHA" \
+            gh release create "$TAG" out/* --target "$GITHUB_SHA" \
               --title "Divino Saber ${TAG}" \
-              --notes "Para instalar: abra este link no celular Android, baixe o arquivo .apk e permita instalar apps desta fonte quando o Android pedir."
+              --notes "Para instalar no celular: baixe o arquivo .apk e permita instalar apps desta fonte quando o Android pedir. O arquivo .aab é o pacote para enviar ao Google Play Console."
           fi
+
+      - name: Apagar chave do runner
+        if: always()
+        run: rm -f sds-upload.jks keystore.properties
