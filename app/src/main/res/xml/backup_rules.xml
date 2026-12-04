@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O diário fica no armazenamento do WebView; o backup do Google o restaura num aparelho novo. -->
+<full-backup-content>
+    <include domain="root" path="app_webview/"/>
+</full-backup-content>

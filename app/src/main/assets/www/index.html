@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divino Saber</title>
+<style>
+/* VOICE: sereno, reverente, preciso; um app que parece produto lançado.
+   IDEA: um códice iluminado de bolso; cada dia abre uma página com seu sigilo.
+   PICTURE: o sigilo do conceito do dia, grande, em campo de lápis-lazúli.
+   COLOUR and TYPE: lápis #2a3bb0, branco de pergaminho limpo, rubrica vermelhão; EB Garamond + Inter.
+   LAYOUT: coluna de app até 560px, abas inferiores, cartões calmos empilhados. */
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/eb-garamond-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/eb-garamond-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:500;font-display:swap;src:url(fonts/eb-garamond-latin-500-italic.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbfd,#0c0e1a);--card:light-dark(#ffffff,#151829);--ink:light-dark(#14162b,#ecebf6);
+--mute:light-dark(#5b5f78,#a3a6c2);--line:light-dark(#e3e4ee,#262a44);
+--lapis:light-dark(#2a3bb0,#1d2775);--lapis-ink:light-dark(#2a3bb0,#9fadff);--ver:light-dark(#d4372a,#ff6f5c);
+--soft:light-dark(#eef0fb,#1b1f38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 10px}
+.mark{display:flex;gap:10px;align-items:center;font:600 20px/1 'EB Garamond',serif}
+.mark svg{width:28px;height:28px;color:var(--lapis-ink)}
+.date{color:var(--mute);font-size:13px}
+h1,h2,h3{font-family:'EB Garamond',serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,9vw,44px)}h2{font-size:28px}h3{font-size:21px}
+.view{display:none;padding:0 16px}.view.on{display:block}
+.hero{background:var(--lapis);color:#fff;border-radius:22px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) 46%;gap:12px;align-items:center;min-height:250px;position:relative;overflow:hidden}
+.hero .sg{width:100%;aspect-ratio:1;color:#fff}
+.hero .sg circle.acc,.hero .sg .acc{fill:var(--ver);stroke:none}
+.hero small{opacity:.8;font-size:13px}
+.hero p{margin:8px 0 0;opacity:.92;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.lbl b{color:var(--ver);font-weight:600}
+.verse{font:italic 500 21px/1.35 'EB Garamond',serif;margin:4px 0}
+.ref{font-size:13px;color:var(--mute)}
+.lens{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.row{display:flex;gap:12px;align-items:center}
+.ico{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--lapis-ink)}
+.ico svg{width:36px;height:36px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--lapis-ink);color:light-dark(#fff,#0c0e1a);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--lapis-ink);border:1px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,nav button:focus-visible,summary:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ver);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lapis-ink);color:light-dark(#fff,#0c0e1a);border-color:transparent}
+textarea,select{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+textarea{min-height:76px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ver);border-radius:9px;transition:width .4s}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-top:12px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;min-height:64px}
+summary::-webkit-details-marker{display:none}
+summary .t{flex:1}summary .t span{display:block;font-size:13px;color:var(--mute)}
+summary .ok{font-size:12px;color:var(--ver);font-weight:600}
+details .in{padding:0 16px 16px}
+details p{margin:8px 0}
+.q{font-weight:600;font-size:15px;margin-top:10px}
+.breath{display:grid;place-items:center;padding:10px 0}
+.breath svg{width:min(260px,70vw);height:min(260px,70vw);color:var(--lapis-ink)}
+#orb{transform-origin:50% 50%;transform:scale(.55);transition:transform 4s ease-in-out}
+.phase{font:600 26px 'EB Garamond',serif;text-align:center;min-height:34px}
+.safety{border-color:var(--ver)}.safety a{color:var(--ver)}
+.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border-top:0}
+.entry h4{margin:0;font-size:15px}.entry time{font-size:12px;color:var(--mute)}
+.entry dl{margin:6px 0 0;font-size:14px}.entry dt{color:var(--mute);font-size:12px;margin-top:6px}.entry dd{margin:0;white-space:pre-wrap}
+.del{background:none;border:0;color:var(--mute);font-size:13px;min-height:44px;cursor:pointer;padding:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{background:none;border:0;color:var(--mute);font:500 12px Inter,sans-serif;min-height:64px;display:grid;place-items:center;gap:2px;cursor:pointer;padding:6px 0}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--lapis-ink)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+.toast.on{opacity:1}
+.sec{margin:22px 4px 4px}
+.sec p{color:var(--mute);margin:6px 0 0;font-size:15px}
+@media(max-width:380px){.hero{grid-template-columns:1fr}.hero .sg{width:60%;justify-self:center}}
+@media(prefers-reduced-motion:reduce){#orb,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="mark"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5"><circle cx="50" cy="50" r="40"/><path d="M50 18 82 72H18Z"/><circle cx="50" cy="54" r="6" fill="currentColor"/></svg>Divino Saber</div>
+  <div class="date" id="today"></div>
+</header>
+
+<main>
+<section class="view" id="v-hoje">
+  <div class="hero" id="hero"></div>
+  <div class="card"><p class="lbl"><b>Espírito</b> Palavra do dia</p><div id="h-verse"></div></div>
+  <div class="card">
+    <p class="lbl"><b>Orientação</b> Antes de abrir o telefone</p>
+    <p class="verse" style="font-size:19px">Hoje vou me mover um pouco mais em direção à verdade, ao cuidado e à reverência.</p>
+    <button class="btn ghost" id="orient">Assumir a orientação de hoje</button>
+  </div>
+  <div class="card"><p class="lbl"><b>Mente</b> Pensador do dia</p><div id="h-thinker"></div></div>
+  <div class="card">
+    <p class="lbl"><b>Notar · Nomear · Escolher</b></p>
+    <h3>Onde você está no mapa agora?</h3>
+    <div class="chips" id="where"></div>
+    <div id="where-out"></div>
+  </div>
+  <div class="card"><p class="lbl"><b>Corpo</b> Prática do dia</p>
+    <div class="row"><div class="ico" aria-hidden="true" id="breath-ico"></div><div><h3>Um minuto com sua vibração</h3><p class="ref">Respiração guiada · 60 segundos · Capítulo II</p></div></div>
+    <p style="margin:12px 0 0"><button class="btn" data-go="corpo">Começar</button></p>
+  </div>
+</section>
+
+<section class="view" id="v-mente">
+  <div class="sec"><h1>Mente</h1><p>Doze pensadores e matemáticos, um para cada conceito do Open Codex. Leia um por dia e marque a trilha.</p>
+  <div class="bar"><i id="prog"></i></div><p class="note" id="prog-t"></p></div>
+  <div id="thinkers"></div>
+</section>
+
+<section class="view" id="v-espirito">
+  <div class="sec"><h1>Espírito</h1><p>A Escritura lida pela lente do Codex. Cada versículo é um portal para um dos doze conceitos.</p></div>
+  <div id="verses"></div>
+  <p class="note">Textos bíblicos em tradução de domínio público (Almeida, edição antiga; Sabedoria na tradução de Figueiredo).</p>
+</section>
+
+<section class="view" id="v-corpo">
+  <div class="sec"><h1>Corpo</h1><p>Círculos no tempo: pequenos hábitos com sentido que seguram a fratura sem esmagá-la.</p></div>
+  <div class="card">
+    <p class="lbl"><b>Eco</b> Um minuto com sua vibração</p>
+    <div class="breath"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2"/><circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/><circle id="orb" cx="100" cy="100" r="88" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5"/><circle cx="100" cy="100" r="5" fill="var(--ver)"/></svg></div>
+    <div class="phase" id="phase" aria-live="polite">Pronto quando você estiver</div>
+    <p class="note" style="text-align:center" id="phase-n">Inspire 4 · segure 2 · expire 6 · cinco ciclos</p>
+    <p style="text-align:center;margin:12px 0 0"><button class="btn" id="bstart">Começar</button></p>
+  </div>
+  <div id="practices"></div>
+  <div class="card safety">
+    <p class="lbl"><b>Cuidado</b> Quando a borda é real demais</p>
+    <p style="margin:0">O Codex é um mapa, não substitui ajuda viva. Se você pensa em se ferir ou não vê futuro, fale agora com alguém.</p>
+    <p style="margin:10px 0 0"><a href="tel:188"><strong>CVV: 188</strong></a> (24h, gratuito) · <a href="tel:192"><strong>SAMU: 192</strong></a></p>
+  </div>
+</section>
+
+<section class="view" id="v-diario">
+  <div class="sec"><h1>Diário</h1><p>Os exercícios do Codex, guardados para você revisitar. Escrever é dar ar à fratura.</p></div>
+  <div class="card">
+    <label class="f" for="ex" style="margin-top:0">Exercício</label>
+    <select id="ex"></select>
+    <p class="note" id="ex-src"></p>
+    <form id="exf"></form>
+    <p style="margin:14px 0 0"><button class="btn" id="save">Guardar no diário</button></p>
+    <p class="note" id="mode"></p>
+  </div>
+  <div class="card"><p class="lbl"><b>Registros</b> <span id="count"></span></p><div id="entries"></div></div>
+</section>
+</main>
+</div>
+
+<nav aria-label="Seções"><div class="tabs" id="tabs"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SV=(b)=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const SIG=[
+ `<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="28" stroke-opacity=".35" stroke-dasharray="2 5"/>`,
+ `<circle cx="50" cy="50" r="36" stroke-opacity=".3"/><circle class="acc" cx="50" cy="50" r="6" fill="currentColor"/>`,
+ `<circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="22" stroke-opacity=".7"/><circle cx="50" cy="50" r="32" stroke-opacity=".45"/><circle cx="50" cy="50" r="42" stroke-opacity=".22"/><circle class="acc" cx="50" cy="50" r="4" fill="currentColor"/>`,
+ `<circle cx="50" cy="50" r="36"/><path d="M50 10 46 32 54 50 46 68 50 90"/>`,
+ `<circle cx="50" cy="50" r="38"/><rect x="27" y="27" width="46" height="46"/><circle class="acc" cx="50" cy="50" r="4" fill="currentColor"/>`,
+ `<path d="M14 84H86"/><rect x="26" y="30" width="10" height="54"/><rect x="64" y="30" width="10" height="54"/><path d="M31 30Q50 4 69 30"/><circle class="acc" cx="50" cy="62" r="4" fill="currentColor"/>`,
+ `<path d="M8 58H60V92"/><path d="M60 58Q78 60 90 40" stroke-dasharray="3 5" stroke-opacity=".6"/><circle class="acc" cx="54" cy="50" r="5" fill="currentColor"/>`,
+ `<circle cx="50" cy="50" r="38"/><path d="M50 14 57 50 50 86 43 50Z"/><path d="M50 14 57 50H43Z" fill="currentColor"/><path d="M50 4V10M50 90V96M4 50H10M90 50H96"/>`,
+ `<path d="M8 32C34 6 66 58 92 32"/><path d="M8 50C34 76 66 24 92 50"/><path d="M8 68C34 42 66 94 92 68"/><circle class="acc" cx="50" cy="50" r="4" fill="currentColor"/>`,
+ `<circle cx="50" cy="50" r="34"/><path d="M50 16A34 34 0 0 1 50 84A20 34 0 0 0 50 16Z" fill="currentColor" fill-opacity=".85"/>`,
+ `<path d="M50 50a3 3 0 0 1 6 0a6 6 0 0 1-12 0a9 9 0 0 1 18 0a12 12 0 0 1-24 0a15 15 0 0 1 30 0a18 18 0 0 1-36 0a21 21 0 0 1 42 0"/><circle class="acc" cx="50" cy="50" r="3" fill="currentColor"/>`,
+ `<circle cx="50" cy="50" r="40"/><path d="M50 14 82 70H18Z"/><rect x="38" y="44" width="24" height="24" stroke-opacity=".6"/><circle class="acc" cx="50" cy="56" r="4" fill="currentColor"/>`
+];
+const C=[
+ {n:'Zero',s:'Potencial contido',e:'Não é o nada: é a plenitude ainda não manifesta, o silêncio sob todo som.',
+  v:'A terra, porém, estava sem forma e vazia; e havia trevas sobre a face do abismo; e o Espírito de Deus se movia sobre a face das águas.',r:'Gênesis 1:2',
+  l:'Antes do primeiro dia já havia algo: abismo, águas, Espírito pairando. O Codex chama isso de Zero, o fundo do qual toda forma sai.',p:'O que em você ainda é potencial, sem forma, esperando?',
+  w:'Brahmagupta',d:'598-668, Índia',i:'Em 628 tratou o zero como número de verdade, com regras próprias de soma e multiplicação, e não apenas como lugar vazio.',b:'Sem o zero não há dezena, nem centena, nem ordem de grandeza. O vazio que sustenta toda contagem é o Zero do Codex.'},
+ {n:'Um',s:'Existência',e:'O primeiro "é". O fato espantoso de que algo existe em vez de nada.',
+  v:'E disse Deus a Moisés: EU SOU O QUE SOU.',r:'Êxodo 3:14',
+  l:'O nome divino é um verbo de existência. Antes de qualquer atributo, o sagrado se revela como o puro fato de ser.',p:'Hoje, onde você sentiu simplesmente "eu estou aqui"?',
+  w:'Plotino',d:'204-270, Alexandria e Roma',i:'Ensinou que tudo procede do Uno, além de toda forma e nome, e que a alma anseia por retornar a ele.',b:'O Um do Codex é o ponto de existência que depois ecoa, se fratura e volta.'},
+ {n:'Eco',s:'Vibração',e:'Antes da luz há o tremor: a realidade como ritmo, onda e diferença no tempo.',
+  v:'No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus.',r:'João 1:1',
+  l:'A origem é palavra, articulação, som. Tradições diversas intuíram o mesmo: o começo vibra antes de ter forma.',p:'Qual ritmo do seu corpo você pode escutar agora?',
+  w:'Pitágoras',d:'c. 570-495 a.C., Samos',i:'Descobriu que os intervalos harmônicos nascem de razões simples de corda: oitava 2:1, quinta 3:2, quarta 4:3.',b:'Número que soa: a matemática como música do ser, exatamente o Eco do Codex.'},
+ {n:'Fratura',s:'Eu e não-eu',e:'A primeira linha que separa dentro e fora. Ferida e condição de todo encontro.',
+  v:'E viu Deus que era boa a luz; e fez Deus separação entre a luz e as trevas.',r:'Gênesis 1:4',
+  l:'Criar é separar. A distinção não é defeito do mundo, é o que permite relação, conhecimento e amor.',p:'Entre quais duas partes você se sente dividido hoje?',
+  w:'René Descartes',d:'1596-1650, França',i:'Separou a coisa pensante da coisa extensa e fundou o saber moderno no "penso, logo existo".',b:'O corte sujeito/objeto torna a ciência possível e também a solidão. O Codex pede que a fratura respire.'},
+ {n:'Círculo',s:'O que contém',e:'Centro, raio e limite: a forma que segura a fratura sem esmagá-la.',
+  v:'Ele é o que está assentado sobre o globo da terra.',r:'Isaías 40:22',
+  l:'O hebraico fala do "círculo" da terra. O divino como aquele que contém o todo, não como prisão, mas como casa.',p:'Seu círculo interior hoje é peneira, jaula ou sala de estar?',
+  w:'Arquimedes',d:'c. 287-212 a.C., Siracusa',i:'Cercou o círculo com polígonos de 96 lados e provou que π fica entre 3 10/71 e 3 1/7.',b:'Conter o incomensurável sem esgotá-lo: o gesto do Círculo e o gesto da fé madura.'},
+ {n:'Portais Primos',s:'Limiares indivisíveis',e:'Eventos que não se dividem em partes menores e redesenham a vida: o antes e o depois.',
+  v:'Estreita é a porta, e apertado o caminho que leva à vida, e poucos há que a encontrem.',r:'Mateus 7:14',
+  l:'A porta estreita não é castigo: é o limiar que exige atravessar inteiro. Ninguém passa por ela pela metade.',p:'Qual foi um portal da sua vida: dado, escolhido ou revelado?',
+  w:'Euclides',d:'c. 300 a.C., Alexandria',i:'Nos Elementos, livro IX, provou que os números primos são infinitos.',b:'Sempre haverá um próximo portal indivisível. A vida nunca esgota seus limiares.'},
+ {n:'Borda Perigosa',s:'O limite da capacidade',e:'Onde corpo, mente ou espírito não aguentam muito mais sem dano real.',
+  v:'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.',r:'2 Coríntios 12:9',
+  l:'Paulo não glorifica o colapso: reconhece o limite e encontra nele graça. Na borda, menos vergonha e mais cuidado.',p:'Em que borda você está, e qual pequeno círculo pode te segurar?',
+  w:'Blaise Pascal',d:'1623-1662, França',i:'Matemático e místico, escreveu que o homem é um caniço, o mais frágil da natureza, mas um caniço pensante.',b:'Lucidez à beira do abismo, entre dois infinitos. Fragilidade reconhecida não é derrota.'},
+ {n:'Orientação',s:'A bússola interior',e:'Três eixos: verdade ou negação, cuidado ou exploração, reverência ou desprezo.',
+  v:'Que pratiques a justiça, e ames a beneficência, e andes humildemente com o teu Deus.',r:'Miqueias 6:8',
+  l:'O profeta resume a vida em três direções. São os três eixos do Codex: verdade, cuidado e reverência.',p:'Para onde sua agulha aponta quando você não mente para si?',
+  w:'Immanuel Kant',d:'1724-1804, Königsberg',i:'Disse que duas coisas enchem a alma de admiração crescente: o céu estrelado acima e a lei moral dentro de nós.',b:'Reverência pelo cosmos e consciência moral: os dois polos da bússola.'},
+ {n:'A Trama',s:'Fios entrelaçados',e:'Você é um fio entre muitos, ligado a ancestrais, pares e sistemas.',
+  v:'O cordão de três dobras não se quebra tão depressa.',r:'Eclesiastes 4:12',
+  l:'Ninguém resiste sozinho por muito tempo. A força está no entrelaçamento, não no fio isolado.',p:'Qual padrão herdado você quer continuar, e qual quer interromper?',
+  w:'Martin Buber',d:'1878-1965, Viena e Jerusalém',i:'Em "Eu e Tu" (1923) mostrou que a vida real é encontro: o outro não é objeto, é um Tu.',b:'Na Trama, cada fio é um Tu. Cuidar do fio alheio é cuidar do tecido inteiro.'},
+ {n:'Sofrimento e Sombra',s:'O que dói e o que se esconde',e:'Sofrimento é material perigoso; sombra é tudo o que você recusa ver como seu.',
+  v:'Porque não faço o bem que quero, mas o mal que não quero esse faço.',r:'Romanos 7:19',
+  l:'Paulo confessa sua sombra sem disfarce. Ver é o primeiro movimento; depois vêm conter, integrar e soltar.',p:'O que em você precisa ser visto, sem julgamento, hoje?',
+  w:'Carl Gustav Jung',d:'1875-1961, Suíça',i:'Chamou de sombra a parte da psique que não admitimos e ensinou que integrá-la é caminho de inteireza.',b:'Acender a luz num cômodo da casa que fingíamos não existir.'},
+ {n:'Morte e Retorno',s:'O último portal',e:'O fim do círculo do corpo, e o que continua: matéria, memória, trama, mistério.',
+  v:'E o pó volte à terra, como o era, e o espírito volte a Deus, que o deu.',r:'Eclesiastes 12:7',
+  l:'O texto fala de retorno, não de aniquilação: cada parte volta à sua origem. O Codex chama isso de volta ao Zero.',p:'O que você espera que digam de você, em poucas linhas honestas?',
+  w:'Agostinho de Hipona',d:'354-430, Norte da África',i:'Nas Confissões escreveu que nosso coração é inquieto até repousar em Deus, e pensou o tempo como distensão da alma.',b:'A inquietude como bússola de retorno: viver sabendo que o fio termina, e para onde volta.'},
+ {n:'Números e Geometria',s:'O padrão sob o padrão',e:'Ponto, círculo, triângulo, quadrado, espiral; primos como eventos indivisíveis.',
+  v:'Tu dispuseste todas as coisas com medida, número e peso.',r:'Sabedoria 11:20',
+  l:'A tradição bíblica já via a criação como ordem mensurável. Números aqui são lentes, nunca algemas.',p:'Que número tem sentido vivo na sua história?',
+  w:'Kurt Gödel',d:'1906-1978, Viena e Princeton',i:'Em 1931 provou que todo sistema formal consistente que contém a aritmética tem verdades que não consegue provar.',b:'Nenhum mapa se fecha sobre si mesmo. Por isso o Codex é aberto.'}
+];
+const ICON=i=>SV(SIG[i]);
+const BREATH=SV(SIG[2]);
+$('#breath-ico').innerHTML=BREATH;
+
+const doy=Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/864e5);
+const T=doy%12;
+$('#today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+
+/* storage: conta (db privado) com fallback local */
+const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),mode:'local'};
+let col=null,progRef=null,progBusy=Promise.resolve();
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* nav */
+const TABS=[['hoje','Hoje',SIG[1]],['mente','Mente',SIG[11]],['espirito','Espírito',SIG[2]],['corpo','Corpo',SIG[4]],['diario','Diário',SIG[8]]];
+$('#tabs').innerHTML=TABS.map(([k,l,s])=>`<button data-tab="${k}">${SV(s)}${l}</button>`).join('');
+function show(){const k=(location.hash||'#hoje').slice(1);const v=TABS.some(t=>t[0]==k)?k:'hoje';
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
+ document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab==v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+
+/* hoje */
+const c=C[T];
+$('#hero').innerHTML=`<div><small>Conceito ${T+1} de 12</small><h1>${c.n}</h1><p>${c.e}</p></div><div class="sg">${ICON(T)}</div>`;
+const verseHTML=(x,i)=>`<p class="verse">“${x.v}”</p><p class="ref">${x.r}</p><div class="lens"><strong>Pela lente do Codex.</strong> ${x.l}</div><p class="q">${x.p}</p>`;
+$('#h-verse').innerHTML=verseHTML(c,T);
+$('#h-thinker').innerHTML=`<div class="row"><div class="ico" aria-hidden="true">${ICON(T)}</div><div><h3>${c.w}</h3><p class="ref">${c.d}</p></div></div><p style="margin:10px 0 0">${c.i}</p><p style="margin:12px 0 0"><button class="btn ghost" data-go="mente">Abrir a trilha</button></p>`;
+const WH={
+ 'Círculo':'Você está repetindo um padrão. Este círculo respira ou virou jaula? Mude um único elemento da rotina e observe.',
+ 'Portal':'Um antes e um depois estão se formando. Antes de decidir, fale com honestidade com uma pessoa de confiança.',
+ 'Borda':'Você está no seu limite. Nenhuma decisão final agora. Primeiro: descanso, água, uma pessoa. Uma hora de cada vez.',
+ 'Fratura':'Duas partes suas puxam em direções opostas. Deixe as duas falarem no papel antes de escolher.',
+ 'Sombra':'Algo que você evita está pedindo luz. Admita para si o que sente, sem precisar agir sobre isso.',
+ 'Trama':'Isto não é só seu. Quem mais é tocado por esta escolha? Onde seu fio pode ser um pouco menos nocivo?'};
+$('#where').innerHTML=Object.keys(WH).map(k=>`<button class="chip" aria-pressed="false" data-w="${k}">${k}</button>`).join('');
+let whereSel=null;
+function renderWhere(){document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==whereSel));
+ $('#where-out').innerHTML=whereSel?`<div class="lens">${WH[whereSel]}</div><label class="f" for="step">Um pequeno passo em direção à verdade, ao cuidado e à reverência</label><textarea id="step" placeholder="Ex.: hoje à noite descanso antes de responder"></textarea><p style="margin:10px 0 0"><button class="btn" id="step-save">Guardar o passo</button></p>`:''}
+
+/* mente e espírito */
+function renderMente(){const n=Object.values(S.prog).filter(Boolean).length;
+ $('#prog').style.width=(n/12*100)+'%';$('#prog-t').textContent=`${n} de 12 estudados`;
+ $('#thinkers').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.w}</h3><span>${i+1} · ${x.n} · ${x.d}</span></div>${S.prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${x.i}</p><div class="lens"><strong>Ponte com o Codex.</strong> ${x.b}</div><p class="ref" style="margin-top:12px">${x.n}: ${x.e}</p><p style="margin:12px 0 0"><button class="btn ${S.prog[i]?'ghost':''}" data-study="${i}">${S.prog[i]?'Desmarcar':'Marcar como estudado'}</button></p></div></details>`).join('')}
+$('#verses').innerHTML=C.map((x,i)=>`<details ${i==T?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${x.n}</h3><span>${x.r}</span></div></summary><div class="in">${verseHTML(x,i)}</div></details>`).join('');
+
+/* corpo */
+const PR=[
+ ['Ritual da manhã',SIG[7],'2 min · Orientação','Ao acordar, antes do telefone, diga a frase de orientação. Não é voto heroico: é inclinar a agulha alguns graus.'],
+ ['Círculo no tempo',SIG[4],'5 min · Círculo','Escolha um hábito com sentido e repita no mesmo horário: café em silêncio, três linhas no caderno, um obrigado.'],
+ ['Caminhada de reverência',SIG[0],'10 min · Zero','Caminhe sem fones. Note o céu, uma árvore, o próprio passo. Diga baixinho: sou pequeno, e mesmo assim estou aqui.'],
+ ['Sábado digital',SIG[9],'Meio dia · Sombra','Desligue telas por uma tarde por semana. Observe o que aparece quando a distração cessa.'],
+ ['Protocolo de borda',SIG[6],'10 min · Borda','Escreva o que você costuma fazer perto do limite, quem te ajuda e o que fará antes de qualquer decisão grande.','borda']];
+$('#practices').innerHTML=PR.map(p=>`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${SV(p[1])}</div><div><h3>${p[0]}</h3><p class="ref">${p[2]}</p></div></div><p style="margin:10px 0 0">${p[3]}</p>${p[4]?`<p style="margin:12px 0 0"><button class="btn ghost" data-ex="${p[4]}">Abrir no diário</button></p>`:''}</div>`).join('');
+let bt=null;
+function breathStop(msg){clearTimeout(bt);bt=null;$('#bstart').textContent='Começar';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(.55)';$('#phase').textContent=msg||'Pronto quando você estiver'}
+function breathRun(){const P=[['Inspire',4,1],['Segure',2,1],['Expire',6,.55]];let cyc=0,k=0;
+ const step=()=>{if(k==3){k=0;cyc++}if(cyc==5){breathStop('Minha pequena desordem faz parte de uma música maior.');return}
+  const [n,s,sc]=P[k++];$('#phase').textContent=`${n} · ${s}s`;$('#phase-n').textContent=`Ciclo ${cyc+1} de 5`;
+  const o=$('#orb');o.style.transitionDuration=s+'s';o.style.transform=`scale(${sc})`;bt=setTimeout(step,s*1000)};step()}
+
+/* diário */
+const EX={
+ fratura:['Fratura que respira','Capítulo III',['Agora, dentro de mim, há uma fratura entre...','Uma parte de mim diz...','Outra parte de mim diz...']],
+ circulos:['Mapa dos meus círculos','Capítulo IV',['Círculos que me sustentam','Círculos que me drenam ou me esmagam','Um círculo para fortalecer, suavizar ou deixar']],
+ portais:['Meus portais primos','Capítulo V',['Portais que marcaram um antes e um depois','Quais foram dados, escolhidos ou revelados?']],
+ borda:['Protocolo de borda','Capítulo VI',['Quando estou perto da minha borda, eu costumo...','As pessoas e práticas que de fato me ajudam são...','Antes de qualquer grande decisão, vou primeiro...']],
+ codigo:['Meu código em três linhas','Capítulo VII',['Verdade ou negação: como vivo hoje','Cuidado ou exploração: como vivo hoje','Reverência ou desprezo: como vivo hoje','O código em que quero crescer']],
+ trama:['Desenhando minha trama','Capítulo VIII',['O que herdei e quero continuar','O padrão que quero interromper','Onde posso agir com mais verdade, cuidado ou reverência']],
+ carta:['Carta a quem dói','Capítulo IX',['À parte de mim que está sofrendo agora,']],
+ linhas:['O teste das poucas linhas','Capítulo X',['Se um dia descrevessem minha vida em poucas linhas honestas, eu esperaria que dissessem...','Um passo pequeno nessa direção esta semana']],
+ numeros:['Minha constelação numérica','Capítulo XI',['Números vivos para mim e o que significam']]};
+$('#ex').innerHTML=Object.entries(EX).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+function renderForm(){const e=EX[$('#ex').value];$('#ex-src').textContent='Open Codex, '+e[1];
+ $('#exf').innerHTML=e[2].map((q,i)=>`<label class="f" for="q${i}">${q}</label><textarea id="q${i}" rows="${e[2].length==1?7:3}"></textarea>`).join('')}
+function renderDiario(){$('#mode').textContent='Guardado só neste aparelho, privado. Nada é enviado para a internet.';
+ $('#count').textContent=S.entries.length?`${S.entries.length} no total`:'';
+ $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl><button class="del" data-del="${esc(x.id)}">Apagar</button></div>`).join(''):'<p class="note" style="margin:0">Nenhum registro ainda. Comece pela fratura que respira: é o exercício mais curto.</p>'}
+async function addEntry(titulo,campos){const x={t:Date.now(),titulo,campos};
+ try{if(col){await col.add(x)}else{x.id='l'+x.t;S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario()}toast('Guardado no diário')}
+ catch(e){toast(e&&e.code=='quota_exceeded'?'Diário cheio: apague registros antigos':'Não foi possível guardar agora')}}
+async function delEntry(id){try{if(col&&!id.startsWith('l')){await col.doc(id).delete()}else{S.entries=S.entries.filter(x=>x.id!=id);lsSet('sds-diario',S.entries);renderDiario()}}catch(e){toast('Não foi possível apagar')}}
+function saveProg(){lsSet('sds-prog',S.prog);if(progRef){const v={...S.prog};progBusy=progBusy.then(()=>progRef.set({v})).catch(()=>{})}}
+
+/* eventos */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){location.hash=b.dataset.tab}
+ else if(b.dataset.go){location.hash=b.dataset.go}
+ else if(b.dataset.w){whereSel=whereSel==b.dataset.w?null:b.dataset.w;renderWhere()}
+ else if(b.id=='step-save'){const a=$('#step').value.trim();if(!a){toast('Escreva um passo, por menor que seja');return}addEntry('Passo do dia: '+whereSel,[{q:WH[whereSel],a}]);whereSel=null;renderWhere()}
+ else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent='Orientação assumida hoje';b.disabled=true;toast('Agulha inclinada. Bom dia.')}
+ else if(b.dataset.study!=null){const i=b.dataset.study;S.prog[i]=!S.prog[i];saveProg();renderMente()}
+ else if(b.id=='bstart'){bt?breathStop():(b.textContent='Parar',breathRun())}
+ else if(b.dataset.ex){$('#ex').value=b.dataset.ex;renderForm();location.hash='diario'}
+ else if(b.id=='save'){e.preventDefault();const ex=EX[$('#ex').value];const campos=ex[2].map((q,i)=>({q,a:$('#q'+i).value.trim()})).filter(f=>f.a);if(!campos.length){toast('Escreva ao menos uma resposta');return}addEntry(ex[0],campos);renderForm()}
+ else if(b.dataset.del){delEntry(b.dataset.del)}});
+$('#exf').addEventListener('submit',e=>e.preventDefault());
+$('#ex').addEventListener('change',renderForm);
+if(lsGet('sds-orient','')==new Date().toDateString()){const o=$('#orient');o.textContent='Orientação assumida hoje';o.disabled=true}
+
+renderWhere();renderMente();renderForm();renderDiario();show();
+
+
+}
+</script>
+</body>
+</html>
