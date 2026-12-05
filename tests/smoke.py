@@ -12,12 +12,13 @@ def ok(cond, msg):
         fails.append(msg)
 
 
-def abertura(pg, nome, idade, escolha):
+def abertura(pg, nome, idade, escolha, fe='catolico'):
     """Responde a abertura. escolha: índice da opção marcada em todas as perguntas."""
     ok(pg.is_visible('#onb'), f'abertura visível ({nome})')
     pg.click('#ab-next')
     pg.fill('#ab-nome', nome); pg.click('#ab-next')
     pg.fill('#ab-idade', str(idade)); pg.click('#ab-next')
+    pg.click(f'[data-abfe={fe}]')
     while pg.locator('[data-abopt]').count():
         pg.click(f'[data-abopt="{escolha}"]')
     pg.screenshot(path=f'test-shots/abertura-{nome}.png')
@@ -35,13 +36,18 @@ with sync_playwright() as p:
     pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
     pg.goto(U); pg.wait_for_timeout(800)
     pg.click('#ab-next'); pg.fill('#ab-nome', 'Ana'); pg.click('#ab-next'); pg.fill('#ab-idade', '34'); pg.click('#ab-next')
+    pg.click('[data-abfe=catolico]')
+    ok('a Bíblia' in pg.inner_text('#onb'), 'pergunta de leitura cita o livro da tradição')
     for k in [2, 2, 2]:
         pg.click(f'[data-abopt="{k}"]')
-    pg.click('#onb .opt:has-text("René Descartes")'); pg.click('[data-abopt="2"]'); pg.click('#onb .opt:has-text("Agostinho")')
+    pg.click('#onb .opt:has-text("René Descartes")'); pg.click('[data-abopt="2"]'); pg.click('#onb .opt:has-text("Taoísmo")')
     ok('Sábio' in pg.inner_text('#onb'), 'pontuação máxima dá camada Sábio')
     ok('Adulto' in pg.inner_text('#onb'), '34 anos dá versão Adulto')
     pg.click('#ab-next'); pg.click('#onb-fim')
     ok('Ana' in pg.inner_text('#hoje-c'), 'saudação com o nome')
+    ok(pg.inner_text('#streak-chip').startswith('1'), 'constância começa em 1')
+    antes = pg.inner_text('#h-verse'); pg.click('#outra-palavra'); pg.wait_for_timeout(300)
+    ok(pg.inner_text('#h-verse') != antes, 'outra palavra sorteia de novo')
     ok('Para estudar' in pg.inner_text('#hoje-c'), 'Sábio vê as fontes no Hoje')
     pg.screenshot(path='test-shots/adulto-hoje.png', full_page=True)
     pg.click('#q-start')
@@ -52,6 +58,10 @@ with sync_playwright() as p:
     # Bíblia
     pg.click('[data-tab=biblia]'); pg.wait_for_timeout(300)
     ok(pg.locator('[data-go^=livro-]').count() == 66, '66 livros')
+    ok('73 livros' in pg.inner_text('#biblia'), 'aviso da Bíblia católica')
+    pg.click('[data-ltrad=budismo]'); ok('Dhammapada' in pg.inner_text('#biblia'), 'leitura de outra tradição')
+    pg.click('[data-ltrad=judaismo]'); ok('Torá' in pg.inner_text('#biblia') and pg.locator('[data-go^=livro-]').count() == 39, 'Tanakh')
+    pg.click('[data-ltrad=catolico]')
     pg.click('[data-go=livro-JHN]'); pg.click('[data-go=ler-JHN-3]'); pg.wait_for_timeout(400)
     ok('Deus amou' in pg.inner_text('#biblia'), 'João 3 carregou')
     pg.click('.vs[data-v="16"]'); ok(pg.is_visible('#selbar'), 'barra de seleção')
@@ -145,6 +155,17 @@ with sync_playwright() as p:
     ok('Disque 100' in pg.inner_text('#safety'), 'ajuda para crianças no Corpo')
     pg.click('[data-tab=diario]'); ok('Meu caderno' in pg.inner_text('#diario-t'), 'caderno infantil')
     pg.click('[data-tab=biblia]'); pg.wait_for_timeout(300); ok('Davi e Golias' in pg.inner_text('#biblia'), 'histórias da Bíblia')
+
+    # ---------- ADULTO MUÇULMANO ----------
+    pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(U); pg.wait_for_timeout(800)
+    abertura(pg, 'Omar', 40, 1, fe='isla')
+    ok('Islã' in pg.inner_text('#h-ref'), 'palavra do dia da tradição islâmica')
+    ok('Bíblia' not in pg.inner_text('#h-plano'), 'sem plano bíblico para o Islã')
+    pg.click('[data-tab=biblia]'); pg.wait_for_timeout(300)
+    ok('Alcorão' in pg.inner_text('#biblia'), 'leitura começa pelo Alcorão')
+    pg.screenshot(path='test-shots/isla-leitura.png', full_page=True)
 
     # ---------- JOVEM ----------
     pg = b.new_context(viewport={'width': 390, 'height': 844}).new_page()

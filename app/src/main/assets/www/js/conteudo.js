@@ -203,6 +203,8 @@ SDS.VERSOES = {
  jovem:{nome:'Jovem',min:13,max:17,desc:'O caminho completo do Codex, com práticas pensadas para a juventude.'},
  adulto:{nome:'Adulto',min:18,max:130,desc:'O caminho completo do Codex: palavra, pensadores, corpo e diário.'}
 };
+/* Tradição que a pessoa segue (pergunta da abertura) e como chamar os seus livros */
+SDS.FES = [['catolico','Católica','a Bíblia'],['protestante','Evangélica ou protestante','a Bíblia'],['judaismo','Judaica','a Torá'],['isla','Islâmica','o Alcorão'],['hinduismo','Hindu','a Bhagavad Gita ou outros textos sagrados'],['budismo','Budista','os sutras e o Dhammapada'],['taoismo','Taoista','o Tao Te Ching'],['espiritismo','Espírita','as obras de Allan Kardec'],['outra','Outra tradição','os textos sagrados da sua tradição'],['nenhuma','Nenhuma, ou estou buscando','textos espirituais ou filosóficos']];
 SDS.CAMADAS = [
  {id:'neofito',nome:'Neófito',desc:'Para quem está começando. O essencial, em linguagem simples.'},
  {id:'acolito',nome:'Acólito',desc:'Para quem já caminha. Cada dia ganha um "Ir mais fundo" com o pensamento do Open Codex.'},
@@ -211,15 +213,15 @@ SDS.CAMADAS = [
 /* Perguntas da abertura. Cada opção: [texto, pontos de 0 a 2] */
 SDS.ABERTURA = {
  adulto:[
-  ['Com que frequência você lê a Bíblia?',[['Quase nunca',0],['De vez em quando',1],['Leio e estudo com frequência',2]]],
+  ['Com que frequência você lê {LIVRO}?',[['Quase nunca',0],['De vez em quando',1],['Leio e estudo com frequência',2]]],
   ['Filosofia, para você, é...',[['Um assunto que nunca estudei',0],['Já li alguns autores',1],['Algo que estudo e discuto',2]]],
   ['Você conhece o Open Codex e ideias como o Zero, a Fratura e os Portais?',[['Nunca ouvi falar',0],['Conheço um pouco',1],['Conheço bem',2]]],
   ['Quem escreveu "penso, logo existo"?',[['Platão',0],['René Descartes',2],['Aristóteles',0],['Não sei',0]]],
   ['Qual destes é um número primo?',[['9',0],['15',0],['13',2],['Não sei',0]]],
-  ['Quem escreveu que "nosso coração vive inquieto até descansar em Deus"?',[['Martinho Lutero',0],['Immanuel Kant',0],['Agostinho de Hipona',2],['Não sei',0]]]
+  ['Qual tradição tem o Tao Te Ching como livro central?',[['Hinduísmo',0],['Taoísmo',2],['Budismo',0],['Não sei',0]]]
  ],
  infantil:[
-  ['Você já ouviu histórias da Bíblia, como a de Noé ou de Davi e Golias?',[['Ainda não',0],['Algumas',1],['Muitas!',2]]],
+  ['Você já ouviu histórias sagradas, como as da Bíblia ou de outras religiões?',[['Ainda não',0],['Algumas',1],['Muitas!',2]]],
   ['Você gosta de fazer perguntas difíceis, tipo "de onde veio tudo?"',[['Não muito',0],['Às vezes',1],['Adoro!',2]]],
   ['Você gosta de desafios de matemática?',[['Não muito',0],['Um pouco',1],['Muito!',2]]]
  ]
