@@ -1,6 +1,6 @@
 /* Divino Saber · lógica do app. O conteúdo fica em conteudo.js */
 {
-const VERSAO='0.5.0';
+const VERSAO='0.6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -56,7 +56,7 @@ function speak(text,btn){
  const prev=falando;if(prev){stopSpeak();if(prev===btn)return}
  falando=btn||true;if(btn)btn.textContent='Parar';
  if(N&&N.speak){N.speak(text);return}
- if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.rate=.95;u.onend=()=>window.onTtsDone();speechSynthesis.speak(u);return}
+ if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';const a=S.aj||{};u.rate=(a.vel||1)*.95;u.pitch=a.tom||1;const vv=speechSynthesis.getVoices().find(v=>v.name==a.voz);if(vv)u.voice=vv;u.onend=()=>window.onTtsDone();speechSynthesis.speak(u);return}
  toast('Leitura em voz alta indisponível neste aparelho');window.onTtsDone()}
 function stopSpeak(){try{if(N&&N.stopSpeak)N.stopSpeak();else if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}window.onTtsDone()}
 window.onTtsDone=()=>{if(falando&&falando.textContent!==undefined)falando.textContent='Ouvir';falando=null};
@@ -120,11 +120,11 @@ function renderMedalhas(){const n=nivel();
 /* ---------- navegação ---------- */
 const TABS=[['hoje','Hoje',1],['biblia','Bíblia',12],['mente','Mente',11],['corpo','Corpo',4],['diario','Diário',8]];
 function renderTabs(){const nomes=KID()?{mente:'Saber',diario:'Caderno'}:{};$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}">${SV(SIG[i])}${nomes[k]||l}</button>`).join('')}
-function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];return[['hoje','mente','corpo','diario','ajustes','medalhas'].includes(h)?h:'hoje',h]}
+function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];if(h=='tradicoes'||h.startsWith('tema-'))return['mente',h];return[['hoje','mente','corpo','diario','ajustes','medalhas'].includes(h)?h:'hoje',h]}
 function show(){const [v,h]=rota();stopSpeak();limparSel();
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
  document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab==v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='medalhas')renderMedalhas();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
+ if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='mente')renderMenteRota(h);if(v=='medalhas')renderMedalhas();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
  window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);
 const ir=h=>{if(location.hash=='#'+h)show();else location.hash=h};
@@ -249,6 +249,38 @@ function renderMente(){const kid=KID();
  const cam=CAMI();
  $('#thinkers').innerHTML=PENS.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(x.c%12)}</div><div class="t"><h3>${esc(x.w)}</h3><span>${i+1} · ${esc(C[x.c%12].n)} · ${esc(x.d)}</span></div>${prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${esc(x.i)}</p><div class="lens"><strong>E o que isso tem a ver com a fé?</strong> ${esc(x.b)}</div>${i<12&&cam>=1?`<p class="q">Ir mais fundo</p><p style="margin:4px 0 0">${esc(SDS.APROFUNDAR[i].a)}</p>${cam>=2?`<p style="margin:10px 0 0">${esc(SDS.APROFUNDAR[i].s)}</p><p class="note"><strong>Para estudar:</strong> ${esc(SDS.APROFUNDAR[i].f)}</p>`:''}`:''}<div class="btns"><button class="btn ${prog[i]?'ghost':''}" data-study="${i}">${prog[i]?'Desmarcar':'Marcar como estudado'}</button><button class="btn ghost speak" data-speakp="${i}">Ouvir</button></div></div></details>`).join('')}
 
+/* ---------- Tradições em paralelo ---------- */
+const TR=SDS.TRADICOES||[],TM=SDS.TEMAS||[];
+let tradSel=new Set(TR.map(t=>t.id)),tradVista='trad',tradAsp='e';
+function renderMenteRota(h){const kid=KID(),trad=!kid&&(h=='tradicoes'||h.startsWith('tema-'));
+ $('#mente-seg').innerHTML=kid?'':`<div class="seg" style="margin:14px 4px 0"><button aria-pressed="${!trad}" data-go="mente">Pensadores</button><button aria-pressed="${trad}" data-go="tradicoes">Tradições</button></div>`;
+ $('#mente-pens').hidden=trad;$('#mente-trad').hidden=!trad;
+ if(!trad)return;if(h.startsWith('tema-'))renderTema(h.slice(5));else renderTradicoes()}
+function renderTradicoes(){
+ $('#mente-trad').innerHTML=`<div class="sec"><h1>Tradições</h1><p>As grandes tradições do Ocidente e do Oriente, lado a lado, tema por tema: o que cada uma ensina, como celebra, o que dizem os seus livros e quem pensou sobre isso.</p></div>
+ ${TM.map(t=>`<div class="card"><p class="lbl"><b>Tema</b> ${TR.length} tradições</p><h3>${esc(t.nome)}</h3><p style="margin:6px 0 0">${esc(t.intro)}</p><div class="btns"><button class="btn ghost" data-go="tema-${t.id}">Comparar</button></div></div>`).join('')}
+ <div class="sec"><h2>As tradições</h2></div>${TR.map(t=>`<details><summary><div class="ico" aria-hidden="true">${ICON(8)}</div><div class="t"><h3>${esc(t.nome)}</h3></div></summary><div class="in"><p>${esc(t.d)}</p></div></details>`).join('')}
+ <p class="note" style="margin:12px 4px">Textos introdutórios, escritos com respeito a cada tradição. Para aprofundar, procure as fontes indicadas e pessoas de cada comunidade.</p>`}
+function livroHTML(l){if(!l)return'';if(l.ref)return`<p class="verse" style="font-size:18px;margin:0" data-bref="${esc(l.ref)}">...</p><p class="ref" style="margin:2px 0 0">${esc(refLabel(l.ref))} · Bíblia Livre</p>`;
+ return`<p style="margin:0">${esc(l.t)}</p><p class="ref" style="margin:2px 0 0">${esc(l.f)}</p>`}
+function campoTxt(c,k){return k=='l'?livroHTML(c.l):`<p style="margin:0">${esc(c[k]||'')}</p>`}
+async function preencherBiblia(){for(const e of document.querySelectorAll('[data-bref]')){try{e.textContent=`“${await refText(e.dataset.bref)}”`}catch(x){e.textContent=''}e.removeAttribute('data-bref')}}
+function renderTema(id){const T=TM.find(t=>t.id==id);if(!T)return ir('tradicoes');const sel=TR.filter(t=>tradSel.has(t.id));
+ let h=`<div class="sec"><button class="link" data-go="tradicoes">‹ Tradições</button><h1>${esc(T.nome)}</h1><p>${esc(T.intro)}</p></div>
+ <div class="card"><p class="lbl"><b>Comparar</b> toque para escolher as tradições</p><div class="chips sm">${TR.map(t=>`<button class="chip" data-tsel="${t.id}" aria-pressed="${tradSel.has(t.id)}">${esc(t.nome)}</button>`).join('')}</div>
+  <div class="seg"><button aria-pressed="${tradVista=='trad'}" data-tvista="trad">Por tradição</button><button aria-pressed="${tradVista=='lado'}" data-tvista="lado">Lado a lado</button></div>
+  ${tradVista=='lado'?`<div class="chips sm">${SDS.ASPECTOS.map(([k,l])=>`<button class="chip" data-tasp="${k}" aria-pressed="${tradAsp==k}">${l}</button>`).join('')}</div>`:''}</div>`;
+ if(!sel.length)h+='<p class="note" style="margin:12px 4px">Escolha pelo menos uma tradição.</p>';
+ else if(tradVista=='lado'){const nomeAsp=SDS.ASPECTOS.find(a=>a[0]==tradAsp)[1];
+  h+=`<div class="card"><p class="lbl"><b>${esc(T.nome)}</b> ${esc(nomeAsp)}</p>${sel.map(t=>{const c=T.t[t.id];return c?`<div class="trow"><h4>${esc(t.nome)}</h4>${campoTxt(c,tradAsp)}</div>`:''}).join('')}</div>`}
+ else h+=sel.map(t=>{const c=T.t[t.id];if(!c)return'';return`<details><summary><div class="ico" aria-hidden="true">${ICON(8)}</div><div class="t"><h3>${esc(t.nome)}</h3><span>${esc(c.o)}</span></div></summary><div class="in">${SDS.ASPECTOS.filter(a=>a[0]!='o').map(([k,l])=>`<p class="asp">${l}</p>${campoTxt(c,k)}`).join('')}<div class="btns"><button class="btn ghost speak" data-tfalar="${T.id}:${t.id}">Ouvir</button></div></div></details>`}).join('');
+ h+=`<div class="card"><p class="lbl"><b>Pontes e diferenças</b></p><p style="margin:0">${esc(T.sintese)}</p><div class="btns"><button class="btn ghost speak" data-tfalar="${T.id}:sintese">Ouvir</button></div></div>
+  <p class="note" style="margin:12px 4px">Os trechos de livros que não são da Bíblia aparecem resumidos com as nossas palavras, com a referência para quem quiser ler o original.</p>`;
+ $('#mente-trad').innerHTML=h;preencherBiblia()}
+async function falarTema(tid,trid){const T=TM.find(t=>t.id==tid);if(trid=='sintese')return`${T.nome}. Pontes e diferenças. ${T.sintese}`;
+ const c=T.t[trid],nome=TR.find(t=>t.id==trid).nome;let liv='';if(c.l)liv=c.l.ref?`Na Bíblia, ${refLabel(c.l.ref)}: ${await refText(c.l.ref)}`:`Em ${c.l.f}: ${c.l.t}`;
+ return`${T.nome} no ${nome}. ${c.o} ${c.e} Ritos e práticas: ${c.r} ${liv} Pensadores e escolas: ${c.p}`}
+
 /* ---------- Saber (versão infantil) ---------- */
 let saberAba='dic',busca='';
 const ABAS=[['dic','Palavras'],['codex','Codex'],['crer','Cremos'],['rito','Ritos'],['festa','Festas']];
@@ -332,9 +364,26 @@ function addEntry(titulo,campos){const x={id:'l'+Date.now(),t:Date.now(),titulo,
 function aplicarAjustes(){const a=S.aj;const r=document.documentElement;
  if(a.tema=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',a.tema);
  try{if(N&&N.setTextZoom)N.setTextZoom(a.zoom);else document.body.style.zoom=a.zoom/100}catch(e){}
- try{if(N&&N.setTheme)N.setTheme(a.tema)}catch(e){}}
+ try{if(N&&N.setTheme)N.setTheme(a.tema)}catch(e){}
+ try{if(N&&N.setVoice)N.setVoice(a.voz||'',a.vel||1,a.tom||1)}catch(e){}}
 const salvarAj=()=>{lsSet('sds-ajustes',S.aj);aplicarAjustes()};
 let confirmarApagar=false;
+/* Vozes de leitura: as vozes em português instaladas no aparelho */
+function listarVozes(){let l=[];
+ try{if(N&&N.listVoices)l=JSON.parse(N.listVoices()||'[]');else if(window.speechSynthesis)l=speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).map(v=>({id:v.name,pais:/PT$/i.test(v.lang)?'PT':'BR',rede:!v.localService,nome:v.name}))}catch(e){}
+ l.sort((a,b)=>(a.pais=='BR'?0:1)-(b.pais=='BR'?0:1)||(a.rede?1:0)-(b.rede?1:0));
+ const cont={BR:0,PT:0};return l.map(v=>{cont[v.pais=='PT'?'PT':'BR']++;return{...v,rot:`Voz ${cont[v.pais=='PT'?'PT':'BR']} · ${v.pais=='PT'?'Portugal':'Brasil'}${v.rede?' · precisa de internet':''}`}})}
+let tentVozes=0;
+function vozesHTML(){const a=S.aj,vs=listarVozes();if(!vs.length&&tentVozes<4){tentVozes++;setTimeout(()=>{if($('#v-ajustes').classList.contains('on'))renderAjustes()},1200)}
+ const ch=(nome,ops,val)=>`<div class="chips sm">${ops.map(([v,l])=>`<button class="chip" data-aj="${nome}:${v}" aria-pressed="${String(val)==String(v)}">${l}</button>`).join('')}</div>`;
+ return`<div class="card"><p class="lbl"><b>Voz da leitura</b></p>
+  <label for="voz" style="font-size:14px;color:var(--mute)">Voz</label><select class="voz" id="voz"><option value="">Padrão do aparelho</option>${vs.map(v=>`<option value="${esc(v.id)}" ${v.id==a.voz?'selected':''}>${esc(v.rot)}</option>`).join('')}</select>
+  ${vs.length?'':'<p class="note">Procurando as vozes do aparelho...</p>'}
+  <p style="margin:12px 0 0">Velocidade</p>${ch('vel',[[0.8,'Devagar'],[1,'Normal'],[1.2,'Rápida']],a.vel||1)}
+  <p style="margin:10px 0 0">Tom</p>${ch('tom',[[0.85,'Mais grave'],[1,'Normal'],[1.15,'Mais agudo']],a.tom||1)}
+  <div class="btns"><button class="btn ghost speak" id="voz-teste">Ouvir um exemplo</button>${N&&N.openTtsSettings?'<button class="link" id="voz-mais">Baixar mais vozes</button>':''}</div>
+  <p class="note">As vozes são as do próprio Android. Em "Baixar mais vozes" você pode instalar outras vozes em português.</p></div>
+ <div class="card"><p class="lbl"><b>Em breve</b> Pacotes de vozes</p><h3>Vozes especiais</h3><p style="margin:6px 0 0">Pacotes com vozes de personalidades para ler a palavra do dia, os salmos e as histórias.</p></div>`}
 function renderAjustes(){const a=S.aj;const ch=(nome,ops,val)=>`<div class="chips">${ops.map(([v,l])=>`<button class="chip" data-aj="${nome}:${v}" aria-pressed="${String(val)==String(v)}">${l}</button>`).join('')}</div>`;
  const p=S.perfil||{};
  $('#ajustes').innerHTML=`<div class="sec"><button class="link" data-go="hoje">‹ Voltar</button><h1>Ajustes</h1></div>
@@ -346,6 +395,7 @@ function renderAjustes(){const a=S.aj;const ch=(nome,ops,val)=>`<div class="chip
   <div class="btns"><button class="btn ghost" id="refazer-abertura">Refazer o questionário</button></div></div>
  <div class="card"><p class="lbl"><b>Leitura</b></p><p style="margin:0">Tamanho da letra</p>${ch('zoom',[[90,'Pequena'],[100,'Normal'],[115,'Grande'],[130,'Muito grande']],a.zoom)}
   <p style="margin:10px 0 0">Tema</p>${ch('tema',[['auto','Igual ao celular'],['light','Claro'],['dark','Escuro']],a.tema)}</div>
+ ${vozesHTML()}
  <div class="card"><p class="lbl"><b>Lembrete diário</b></p><div class="setrow"><div><strong>Receber a palavra do dia</strong><p class="ref" style="margin:2px 0 0">Uma notificação por dia, no horário que você escolher</p></div><button class="switch" role="switch" aria-checked="${a.lembrete}" id="lemb-sw" aria-label="Lembrete diário"></button></div>
   <div class="setrow"><label for="lemb-hora"><strong>Horário</strong></label><input type="time" id="lemb-hora" value="${esc(a.hora)}"></div></div>
  <div class="card"><p class="lbl"><b>Sobre</b></p><h3>${esc(SDS.SOBRE.titulo)}</h3>${SDS.SOBRE.texto.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
@@ -394,7 +444,7 @@ function fimAbertura(){const old=S.perfil||{};const versao=versaoPorIdade(+AB.id
  S.perfil={...old,nome:AB.nome,idade:+AB.idade,versao,camada:CAMS[AB.cam??0],pontos:AB.pts.reduce((a,b)=>a+b,0)};
  if(versao=='infantil')delete S.perfil.genero;
  salvarPerfil();S.abertura=true;lsSet('sds-abertura',true);AB=null;$('#onb').classList.remove('on');renderTudo();ir('hoje')}
-function renderTudo(){renderTabs();renderHoje();renderMente();renderKidPraticas();renderCorpo();renderPraticas();renderDiarioTopo();renderForm();renderDiario();renderConstancia()}
+function renderTudo(){renderTabs();renderHoje();renderMente();renderMenteRota(rota()[1]);renderKidPraticas();renderCorpo();renderPraticas();renderDiarioTopo();renderForm();renderDiario();renderConstancia()}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
@@ -429,6 +479,10 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(d.jcomecar){S.jor[d.jcomecar]={inicio:hoje(),feitos:[]};lsSet('sds-jor',S.jor);renderKidPraticas()}
  else if(d.jfiz){const J=I.jornadas.find(x=>x.id==d.jfiz),f=S.jor[J.id].feitos;if(!f.includes(hoje())){f.push(hoje());lsSet('sds-jor',S.jor);marcarDia();renderKidPraticas();ganhar(10,`jor:${J.id}:${f.length}`);if(f.length>=J.dias)ganhar(50,`jorfim:${J.id}`)}}
  else if(d.jfalar){const J=I.jornadas.find(x=>x.id==d.jfalar);const dd=diaJornada(J,jorFeitos(J.id).length);speak(`${dd.t}. ${dd.x}`,b)}
+ else if(d.tsel){tradSel.has(d.tsel)?tradSel.delete(d.tsel):tradSel.add(d.tsel);renderTema(rota()[1].slice(5))}
+ else if(d.tvista){tradVista=d.tvista;renderTema(rota()[1].slice(5))}
+ else if(d.tasp){tradAsp=d.tasp;renderTema(rota()[1].slice(5))}
+ else if(d.tfalar){const [a,bb]=d.tfalar.split(':');falarTema(a,bb).then(t=>speak(t,b))}
  else if(b.id=='celebra-ok'){$('#celebra').classList.remove('on');if(celebrar.fila&&celebrar.fila.length)setTimeout(()=>celebrar(celebrar.fila),250)}
  else if(b.id=='subir-camada'){const c=Math.min(2,CAMI()+1);S.perfil.camada=CAMS[c];salvarPerfil();S.ciclos++;lsSet('sds-ciclos',S.ciclos);if(KID()){S.progk={};lsSet('sds-progk',S.progk)}else{S.prog={};lsSet('sds-prog',S.prog)}renderTudo();toast(`Bem-vindo à camada ${nomeCam(c)}!`)}
  else if(d.speakp!=null){const x=PENS[+d.speakp];speak(`${x.w}. ${x.i} ${x.b}`,b)}
@@ -448,7 +502,9 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(d.del){apagar=d.del;renderDiario()}
  else if(d.delno!=null){apagar=null;renderDiario()}
  else if(d.delok){S.entries=S.entries.filter(x=>x.id!=d.delok);apagar=null;lsSet('sds-diario',S.entries);renderDiario()}
- else if(d.aj){const [k,v]=d.aj.split(':');if(k=='versao'||k=='camada'){S.perfil={...(S.perfil||{}),[k]:v};salvarPerfil();renderTudo();renderAjustes();toast(k=='versao'?`Versão ${SDS.VERSOES[v].nome}`:`Camada ${SDS.CAMADAS[CAMS.indexOf(v)].nome}`)}else{S.aj[k]=k=='zoom'?+v:v;salvarAj();renderAjustes()}}
+ else if(d.aj){const [k,v]=d.aj.split(':');if(k=='versao'||k=='camada'){S.perfil={...(S.perfil||{}),[k]:v};salvarPerfil();renderTudo();renderAjustes();toast(k=='versao'?`Versão ${SDS.VERSOES[v].nome}`:`Camada ${SDS.CAMADAS[CAMS.indexOf(v)].nome}`)}else{S.aj[k]=['zoom','vel','tom'].includes(k)?+v:v;salvarAj();renderAjustes()}}
+ else if(b.id=='voz-teste'){speak('Tua palavra é lâmpada para os meus pés e luz para o meu caminho. Salmo 119, versículo 105.',b)}
+ else if(b.id=='voz-mais'){try{N.openTtsSettings()}catch(x){}}
  else if(b.id=='refazer-abertura')abrirAbertura();
  else if(b.id=='ab-next')abAvancar();
  else if(b.id=='ab-back'){AB.i=Math.max(0,AB.i-1);if(AB.i>=3&&AB.i<3+perguntasAb().length)AB.pts.length=AB.i-3;renderAb()}
@@ -462,7 +518,7 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(b.id=='onb-lemb'){S.aj.hora=$('#onb-hora').value||'07:30';salvarAj();fimAbertura();ligarLembrete()}
 });
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id=='busca'){}
+ if(t.id=='voz'){S.aj.voz=t.value;salvarAj();speak('Esta é a voz escolhida para a leitura.',null)}
  if(t.id=='lemb-hora'&&t.value){S.aj.hora=t.value;salvarAj();if(S.aj.lembrete)ligarLembrete()}
  if(t.id=='aj-nome'){S.perfil={...(S.perfil||{}),nome:t.value.trim().slice(0,40)};salvarPerfil();renderHoje()}
  if(t.id=='aj-idade'){const v=parseInt(t.value,10);if(v>=6&&v<=120){const nova=versaoPorIdade(v),mudou=nova!=VER();S.perfil={...(S.perfil||{}),idade:v,versao:nova};salvarPerfil();renderTudo();renderAjustes();if(mudou)toast(`Versão ${SDS.VERSOES[nova].nome}`)}else toast('Idade entre 6 e 120')}});

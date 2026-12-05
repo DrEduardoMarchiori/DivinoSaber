@@ -47,6 +47,22 @@ Tudo fica em `SDS.INFANTIL`, no mesmo arquivo:
 
 Os textos atuais são rascunho para revisão. Envie no mesmo formato o que quiser trocar ou acrescentar, principalmente "O que cremos", para refletir a teologia da SDS.
 
+## 6. Tradições em paralelo
+
+Arquivo `app/src/main/assets/www/js/tradicoes.js`. Hoje são 6 temas (Compaixão, Oração e meditação, Perdão, Jejum e renúncia, Sofrimento, Morte e o que vem depois) e 8 tradições (Catolicismo, Protestantismo, Judaísmo, Islã, Hinduísmo, Budismo, Taoísmo, Espiritismo).
+
+Para cada tema e cada tradição:
+
+| Campo | O que escrever |
+|---|---|
+| O que é | o nome do tema naquela tradição, com os termos originais |
+| O que ensina | a doutrina, em duas ou três frases |
+| Ritos e práticas | como o ensino vira prática |
+| Nos livros | a referência e um resumo do trecho (da Bíblia, basta a referência) |
+| Pensadores e escolas | nomes, obras e escolas |
+
+E, por tema, um parágrafo de "Pontes e diferenças". Para acrescentar uma tradição (por exemplo, Candomblé, Umbanda, Sikhismo, Confucionismo, Fé Bahá'í), basta preencher esses campos em todos os temas. Recomendo revisar cada tradição com alguém da própria comunidade.
+
 ## Créditos que precisam continuar no app
 
 - Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição. A menção é obrigatória e já aparece no leitor e em Ajustes.

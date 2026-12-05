@@ -157,3 +157,11 @@ input[type=time]{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg
 .busca{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;margin-top:10px}
 .seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.five button{font-size:12px;padding:0 2px}
 .jday{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
+
+/* v0.6: tradições em paralelo e vozes */
+.trow{padding:12px 0;border-top:1px solid var(--line)}.trow:first-of-type{border-top:0}
+.trow h4{margin:0 0 4px;font:600 15px Inter,sans-serif;color:var(--lapis-ink)}
+.trow p{margin:0}
+.asp{font-size:12px;font-weight:600;color:var(--ver);margin:12px 0 2px}
+.chips.sm .chip{min-height:36px;font-size:13px;padding:0 12px}
+select.voz{margin-top:8px}

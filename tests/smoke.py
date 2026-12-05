@@ -70,6 +70,19 @@ with sync_playwright() as p:
     # mente
     pg.click('[data-tab=mente]'); ok(pg.locator('[data-study]').count() == 12, '12 pensadores')
     ok('Para estudar' in pg.inner_text('#thinkers'), 'Sábio vê fontes na Mente')
+    # tradições em paralelo
+    pg.click('#mente-seg [data-go=tradicoes]'); pg.wait_for_timeout(200)
+    ok(pg.locator('[data-go^=tema-]').count() >= 6, 'temas das tradições')
+    faltando = pg.evaluate("SDS.TEMAS.flatMap(t=>SDS.TRADICOES.filter(r=>{const c=t.t[r.id];return !c||!c.o||!c.e||!c.r||!c.l||!c.p}).map(r=>t.id+':'+r.id))")
+    ok(faltando == [], 'temas incompletos: ' + str(faltando))
+    pg.click('[data-go=tema-compaixao]'); pg.wait_for_timeout(300)
+    ok(pg.locator('#mente-trad details').count() == 8, 'oito tradições no tema')
+    pg.click('[data-tvista=lado]'); pg.click('[data-tasp=l]'); pg.wait_for_timeout(500)
+    ok('misericordiosos' in pg.inner_text('#mente-trad'), 'texto bíblico no lado a lado')
+    ok('Alcorão 21:107' in pg.inner_text('#mente-trad'), 'fonte do Alcorão no lado a lado')
+    pg.click('[data-tsel=isla]'); ok('Alcorão 21:107' not in pg.inner_text('#mente-trad'), 'filtro de tradições')
+    pg.screenshot(path='test-shots/tradicoes.png', full_page=True)
+    pg.click('#mente-seg [data-go=mente]'); pg.wait_for_timeout(300); ok(pg.is_visible('#mente-pens'), 'volta para os pensadores')
     # corpo
     pg.click('[data-tab=corpo]'); pg.click('[data-gen=Mulher]'); pg.click('#perfil-save')
     ok('Meio da caminhada' in pg.inner_text('#perfil'), 'jornada pela idade da abertura')
@@ -80,7 +93,9 @@ with sync_playwright() as p:
     pg.click('[data-tab=diario]'); pg.fill('#q0', 'teste'); pg.click('#save'); ok(pg.locator('.entry').count() == 1, 'diário salvou')
     pg.click('[data-del] >> nth=0'); pg.click('[data-delok]'); ok(pg.locator('.entry').count() == 0, 'apagar com confirmação')
     # ajustes: mudar camada e tema
-    pg.click('[aria-label=Ajustes]'); pg.click('[data-aj="camada:neofito"]')
+    pg.click('[aria-label=Ajustes]'); pg.wait_for_timeout(300); ok(pg.locator('#voz').count() == 1, 'escolha de voz nos Ajustes')
+    pg.click('[data-aj="vel:1.2"]'); ok(pg.evaluate("JSON.parse(localStorage.getItem('sds-ajustes')).vel") == 1.2, 'velocidade salva')
+    pg.click('[data-aj="camada:neofito"]')
     pg.click('[data-aj="tema:dark"]'); ok(pg.evaluate("document.documentElement.dataset.theme") == 'dark', 'tema escuro')
     pg.goto(U + '#hoje'); pg.wait_for_timeout(300); ok('Para estudar' not in pg.inner_text('#hoje-c'), 'Neófito não vê as fontes')
     pg.reload(); pg.wait_for_timeout(600); ok(not pg.is_visible('#onb'), 'abertura não repete')

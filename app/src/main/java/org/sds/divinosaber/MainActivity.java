@@ -14,6 +14,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -67,6 +72,7 @@ public class MainActivity extends Activity {
             if (status == TextToSpeech.SUCCESS) {
                 int r = tts.setLanguage(new Locale("pt", "BR"));
                 ttsPronto = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
+                aplicarVoz();
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String id) { }
                     @Override public void onDone(String id) { if (id.startsWith("fim")) avisarFimFala(); }
@@ -162,6 +168,52 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
         }
 
+        /** Vozes em português instaladas no aparelho: [{id, pais, rede}] */
+        @JavascriptInterface
+        public String listVoices() {
+            JSONArray out = new JSONArray();
+            if (tts == null || !ttsPronto) return out.toString();
+            try {
+                java.util.Set<Voice> vozes = tts.getVoices();
+                if (vozes == null) return out.toString();
+                for (Voice v : vozes) {
+                    Locale l = v.getLocale();
+                    if (l == null || !"pt".equals(l.getLanguage())) continue;
+                    if (v.getFeatures() != null
+                            && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("id", v.getName());
+                    o.put("pais", "PT".equalsIgnoreCase(l.getCountry()) ? "PT" : "BR");
+                    o.put("rede", v.isNetworkConnectionRequired());
+                    out.put(o);
+                }
+            } catch (Exception ignored) {
+            }
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public void setVoice(String id, float velocidade, float tom) {
+            getSharedPreferences("voz", MODE_PRIVATE).edit()
+                    .putString("id", id == null ? "" : id)
+                    .putFloat("vel", velocidade).putFloat("tom", tom).apply();
+            runOnUiThread(MainActivity.this::aplicarVoz);
+        }
+
+        @JavascriptInterface
+        public void openTtsSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("com.android.settings.TTS_SETTINGS"));
+                } catch (ActivityNotFoundException e) {
+                    try {
+                        startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void setTextZoom(int percent) {
             int p = Math.max(80, Math.min(150, percent));
@@ -221,6 +273,25 @@ public class MainActivity extends Activity {
 
     private void js(String code) {
         runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(code, null); });
+    }
+
+    /** Aplica a voz, a velocidade e o tom escolhidos em Ajustes. */
+    private void aplicarVoz() {
+        if (tts == null || !ttsPronto) return;
+        SharedPreferences p = getSharedPreferences("voz", MODE_PRIVATE);
+        String id = p.getString("id", "");
+        try {
+            if (id != null && !id.isEmpty() && tts.getVoices() != null) {
+                for (Voice v : tts.getVoices()) {
+                    if (id.equals(v.getName())) { tts.setVoice(v); break; }
+                }
+            } else {
+                tts.setLanguage(new Locale("pt", "BR"));
+            }
+        } catch (Exception ignored) {
+        }
+        tts.setSpeechRate(Math.max(0.5f, Math.min(2f, p.getFloat("vel", 1f))) * 0.95f);
+        tts.setPitch(Math.max(0.5f, Math.min(2f, p.getFloat("tom", 1f))));
     }
 
     private void avisarFimFala() {
