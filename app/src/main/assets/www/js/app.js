@@ -1,6 +1,6 @@
 /* Divino Saber · lógica do app. O conteúdo fica em conteudo.js */
 {
-const VERSAO='0.7.0';
+const VERSAO='0.8.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -27,7 +27,11 @@ const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Sem espaço para guardar no celular')}};
 const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),ciclos:lsGet('sds-ciclos',0),perfil:lsGet('sds-perfil',null),mapa:lsGet('sds-mapa',null),
  dias:lsGet('sds-dias',[]),hab:lsGet('sds-hab',{}),pos:lsGet('sds-pos',null),planos:lsGet('sds-planos',{}),aj:lsGet('sds-ajustes',{zoom:100,tema:'auto',lembrete:false,hora:'07:30'}),abertura:lsGet('sds-abertura',false),humor:lsGet('sds-humor',null),progk:lsGet('sds-progk',{}),
- pts:lsGet('sds-pts',0),ganhos:lsGet('sds-ganhos',{}),med:lsGet('sds-med',{}),lidos:lsGet('sds-lidos',{dic:{},crer:{},rito:{},festa:{}}),jor:lsGet('sds-jor',{})};
+ pts:lsGet('sds-pts',0),ganhos:lsGet('sds-ganhos',{}),med:lsGet('sds-med',{}),lidos:lsGet('sds-lidos',{dic:{},crer:{},rito:{},festa:{}}),jor:lsGet('sds-jor',{}),meus:lsGet('sds-meus-planos',[]),planoAtual:lsGet('sds-plano-atual',null)};
+/* migração: planos prontos da versão anterior viram planos da pessoa */
+if(S.planos&&Object.keys(S.planos).length&&!lsGet('sds-planos-migrados',false)){(SDS.PLANOS||[]).forEach(p=>{const st=S.planos[p.id];if(!st)return;const id='p'+p.id;
+ S.meus.push({id,titulo:p.titulo,tipo:'momento',criado:st.inicio||ymd(new Date()),dias:p.dias.map(d=>[{k:'ref',ref:d[0],t:d[1],p:d[2]}]),lidos:st.lidos||[]});if(!S.planoAtual&&(st.lidos||[]).length<p.dias.length)S.planoAtual=id});
+ lsSet('sds-meus-planos',S.meus);lsSet('sds-plano-atual',S.planoAtual);lsSet('sds-planos-migrados',true)}
 lsSet('sds-versao',4);
 const CAMS=['neofito','acolito','sabio'];
 const versaoPorIdade=i=>i<=12?'infantil':i<=17?'jovem':'adulto';
@@ -95,8 +99,12 @@ function poolPalavras(){const t=trad(),out=[];
 function sortearPalavra(){const pool=poolPalavras();if(!pool.length)return diaDe(new Date());const ult=lsGet('sds-ult-palavra',-1);let k=0;
  if(pool.length>1)do{k=Math.floor(Math.random()*pool.length)}while(k==ult);lsSet('sds-ult-palavra',k);return pool[k]}
 function palavraDaJornada(){const t=trad();
- if(BIBLICAS.includes(t)){const ativo=SDS.PLANOS.find(p=>S.planos[p.id]&&(S.planos[p.id].lidos||[]).length<p.dias.length);
-  if(ativo){const n=S.planos[ativo.id].lidos.length,d=ativo.dias[n];return{c:Math.floor(Math.random()*12),tit:d[1],exp:`Dia ${n+1} do plano "${ativo.titulo}".`,ref:d[0],l:'Leia com calma, sem pressa. Depois marque o dia como lido no plano.',p:d[2],jornada:'plano-'+ativo.id}}
+ const at=S.meus&&S.meus.find(p=>p.id==S.planoAtual);
+ if(at&&at.lidos.length<at.dias.length){let n=0;while(at.lidos.includes(n))n++;const it=at.dias[n][0],base={c:Math.floor(Math.random()*12),exp:`Dia ${n+1} do plano "${at.titulo}".`,jornada:'plano-'+at.id,l:'Leia com calma, sem pressa. Depois marque o dia como lido no plano.'};
+  if(it.k=='ref')return{...base,tit:it.t,ref:it.ref,p:it.p};
+  if(it.k=='cap'){const [b,c]=it.ref.split(' ');return{...base,tit:refLabel(it.ref),ref:`${b} ${c}:1-3`,p:'O que mais chamou a sua atenção na leitura de hoje?'}}
+  const T=(SDS.TEMAS||[]).find(x=>x.id==it.tema),cc=T&&T.t[it.trad];if(cc)return{...base,c:T.conceito,tit:`${T.nome} · ${nomeTrad(it.trad)}`,ref:cc.l.ref||null,v:cc.l.ref?null:cc.l.t,refTxt:cc.l.ref?'':cc.l.f,l:cc.e,p:T.pergunta,trad:it.trad}}
+ if(BIBLICAS.includes(t)){
   if(S.mapa&&SDS.AREAS[S.mapa.a]&&Date.now()-S.mapa.t<7*864e5){const A=SDS.AREAS[S.mapa.a];return{c:A.c,tit:A.t,exp:A.d,v:A.v,refTxt:A.r,l:A.s[Math.floor(Math.random()*A.s.length)],p:'Qual passo pequeno você vai dar hoje?',jornada:'mapa'}}}
  return null}
 let D=null;let kidIdx=Math.floor(Math.random()*12);
@@ -143,11 +151,11 @@ function renderMedalhas(){const n=nivel();
 /* ---------- navegação ---------- */
 const TABS=[['hoje','Hoje',1],['biblia','Leitura',12],['mente','Mente',11],['corpo','Corpo',4],['diario','Diário',8]];
 function renderTabs(){const nomes=KID()?{mente:'Saber',diario:'Caderno'}:{};$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}">${SV(SIG[i])}${nomes[k]||l}</button>`).join('')}
-function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];if(h=='tradicoes'||h.startsWith('tema-'))return['mente',h];return[['hoje','mente','corpo','diario','ajustes','medalhas'].includes(h)?h:'hoje',h]}
+function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos'||h=='novo-plano')return['biblia',h];if(h=='tradicoes'||h.startsWith('tema-'))return['mente',h];return[['hoje','mente','corpo','diario','ajustes','medalhas'].includes(h)?h:'hoje',h]}
 function show(){const [v,h]=rota();stopSpeak();limparSel();
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
  document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab==v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='mente')renderMenteRota(h);if(v=='medalhas')renderMedalhas();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
+ if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='mente')renderMenteRota(h);if(v=='medalhas')renderMedalhas();if(v=='hoje')renderHoje();
  window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);
 const ir=h=>{if(location.hash=='#'+h)show();else location.hash=h};
@@ -195,12 +203,9 @@ function fundoHTML(c,cam,teaser){const F=SDS.APROFUNDAR[c];if(!F)return'';
  return`<div class="card"><p class="lbl"><b>Ir mais fundo</b> Camada ${nomeCam(cam)}</p><p style="margin:0">${esc(F.a)}</p>${cam>=2?`<p class="q">Conexões</p><p style="margin:4px 0 0">${esc(F.s)}</p><p class="note"><strong>Para estudar:</strong> ${esc(F.f)}</p>`:''}</div>`}
 function renderHumor(){const H=SDS.INFANTIL.humores,el=$('#humor');if(!el)return;const sel=S.humor&&S.humor.d==hoje()?S.humor.i:null;
  el.innerHTML=`<p class="lbl"><b>Coração</b> Como você está hoje?</p><div class="chips">${H.map((h,i)=>`<button class="chip" data-humor="${i}" aria-pressed="${sel===i}">${h[0]}</button>`).join('')}</div>${sel!=null?`<div class="lens"><p style="margin:0">${esc(H[sel][1])}</p><p class="verse" style="font-size:18px;margin:8px 0 0">“${esc(H[sel][2])}”</p><p class="ref" style="margin:4px 0 0">${esc(H[sel][3])}</p></div>${sel==1||sel==3?'<p class="note">Se alguém te machucar ou te deixar com medo, conte para um adulto de confiança. Também dá para ligar para o <a href="tel:100" style="color:var(--ver)">Disque 100</a>, de graça.</p>':''}`:''}`}
-function renderPlanoHoje(){const ativo=SDS.PLANOS.find(p=>S.planos[p.id]&&!planoFeito(p));const el=$('#h-plano');if(!el)return;
- if(!BIBLICAS.includes(trad())){el.innerHTML=`<p class="lbl"><b>Leitura</b> ${esc(nomeTrad(trad()))}</p><h3>Os livros da sua tradição</h3><p style="margin:8px 0 0">Conheça os livros sagrados e os trechos essenciais de cada tema.</p><div class="btns"><button class="btn ghost" data-go="biblia">Abrir a leitura</button></div>`;return}
- if(ativo){const n=(S.planos[ativo.id].lidos||[]).length;const d=ativo.dias[Math.min(n,ativo.dias.length-1)];
-  el.innerHTML=`<p class="lbl"><b>Plano de leitura</b> ${esc(ativo.titulo)} · dia ${n+1} de ${ativo.dias.length}</p><h3>${esc(d[1])}</h3><p class="ref">${esc(refLabel(d[0]))}</p><div class="btns"><button class="btn" data-go="plano-${ativo.id}">Continuar</button></div>`}
- else el.innerHTML=`<p class="lbl"><b>Bíblia</b> Planos de leitura</p><h3>Leia a Bíblia com um propósito</h3><p style="margin:8px 0 0">Planos curtos para momentos da vida: ansiedade, recomeço, luto e saudade.</p><div class="btns"><button class="btn ghost" data-go="planos">Ver planos</button></div>`}
-
+function renderPlanoHoje(){const el=$('#h-plano');if(!el)return;const at=planoAtual();
+ if(at&&!planoCompleto(at)){const d=proxDia(at);el.innerHTML=`<p class="lbl"><b>Seu plano de leitura</b> dia ${d+1} de ${at.dias.length}</p><h3>${esc(at.titulo)}</h3><p class="ref">${esc(resumoDia(at.dias[d]))}</p><div class="btns"><button class="btn" data-go="plano-${at.id}">Continuar</button><button class="link" data-go="planos">Trocar de plano</button></div>`;return}
+ el.innerHTML=`<p class="lbl"><b>Leitura</b> Planos de leitura</p><h3>Monte o seu plano</h3><p style="margin:8px 0 0">Um livro sagrado da sua tradição, um tema comparando tradições ou um momento da vida. Você escolhe.</p><div class="btns"><button class="btn ghost" data-go="${S.meus.length?'planos':'novo-plano'}">${S.meus.length?'Ver meus planos':'Montar meu plano'}</button></div>`}
 /* ---------- Teste do Mapa ---------- */
 const AREAS=SDS.AREAS,QS=SDS.PERGUNTAS;let Q=null;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -241,21 +246,23 @@ async function renderBiblia(h){const el=$('#biblia');await pBiblia;
  if(h.startsWith('livro-')){const L=LIVRO[h.slice(6)];if(!L)return ir('biblia');
   el.innerHTML=`<div class="sec"><button class="link" data-go="biblia">‹ Livros</button><h1>${L.nome}</h1><p>${L.caps} ${L.caps>1?'capítulos':'capítulo'}</p></div><div class="chaps">${Array.from({length:L.caps},(_,i)=>`<button data-go="ler-${L.code}-${i+1}">${i+1}</button>`).join('')}</div>`;return}
  if(h.startsWith('plano-'))return renderPlano(h.slice(6));
- const aba=h=='planos'?'planos':'ler';
+ if(h=='novo-plano'){if(!PL)novoPL();return renderNovoPlano()}
+ const aba=h=='planos'&&!KID()?'planos':'ler';
  if(!leituraTrad){const t=trad();leituraTrad=SDS.LIVROS_TRAD[t]?t:'protestante'}
  const lt=leituraTrad,biblica=lt=='catolico'||lt=='protestante';
- let html=`<div class="sec"><h1>Leitura</h1><p>O que você gostaria de ler hoje?</p></div>${KID()?'':`<div class="chips sm" style="margin:0 4px">${SDS.TRADICOES.map(t=>`<button class="chip" data-ltrad="${t.id}" aria-pressed="${lt==t.id}">${esc(t.nome)}</button>`).join('')}</div>`}`;
+ let html=`<div class="sec"><h1>Leitura</h1><p>${aba=='planos'?'Planos de leitura montados por você, com os livros e as tradições que escolher.':'O que você gostaria de ler hoje?'}</p></div>${KID()?'':`<div class="seg"><button aria-pressed="${aba=='ler'}" data-go="biblia">Ler</button><button aria-pressed="${aba=='planos'}" data-go="planos">Planos</button></div>`}`;
+ if(aba=='planos'){el.innerHTML=html+planosHub();return}
+ if(!KID())html+=`<div class="chips sm" style="margin:10px 4px 0">${SDS.TRADICOES.map(t=>`<button class="chip" data-ltrad="${t.id}" aria-pressed="${lt==t.id}">${esc(t.nome)}</button>`).join('')}</div>`;
  if(!biblica&&!KID()){el.innerHTML=html+leituraOutra(lt);return}
- html+=`${SDS.LIVROS_TRAD[lt]&&!KID()?`<p class="note" style="margin:10px 4px 0">${esc(SDS.LIVROS_TRAD[lt].nota)}</p>`:''}<div class="seg"><button aria-pressed="${aba=='ler'}" data-go="biblia">Ler</button><button aria-pressed="${aba=='planos'}" data-go="planos">Planos</button></div>`;
- if(aba=='ler'){const P=S.pos&&LIVRO[S.pos.b];
-  if(P)html+=`<div class="card"><p class="lbl"><b>Continuar lendo</b></p><h3>${P.nome} ${S.pos.c}</h3><div class="btns"><button class="btn" data-go="ler-${P.code}-${S.pos.c}">Abrir</button></div></div>`;
-  const grid=l=>`<div class="books">${l.map(b=>`<button data-go="livro-${b[0]}">${b[1]}</button>`).join('')}</div>`;
-  if(VER()!='adulto')html+=`<div class="sec"><h2>Histórias da Bíblia</h2><p>${KID()?'Para ler com um adulto.':'Grandes histórias para começar.'}</p></div><div class="books">${SDS.INFANTIL.historias.map(h=>{const [b,c]=h[1].split(' ');return`<button data-go="ler-${b}-${c}">${esc(h[0])}</button>`}).join('')}</div>`;
-  html+=`<div class="sec"><h2>Antigo Testamento</h2></div>${grid(LIVROS.slice(0,39))}<div class="sec"><h2>Novo Testamento</h2></div>${grid(LIVROS.slice(39))}${credito}`}
- else{html+=SDS.PLANOS.map(p=>{const st=S.planos[p.id],n=st?(st.lidos||[]).length:0;return`<div class="card"><p class="lbl"><b>${p.dias.length} dias</b>${st?` ${n==p.dias.length?'Concluído':`dia ${n+1}`}`:''}</p><h3>${esc(p.titulo)}</h3><div class="bar"><i style="width:${n/p.dias.length*100}%"></i></div><div class="btns"><button class="btn ${st?'':'ghost'}" data-go="plano-${p.id}">${st?(n==p.dias.length?'Ver de novo':'Continuar'):'Começar'}</button></div></div>`}).join('')+
-  '<div class="sec"><h2>Versículos do Codex</h2><p>As doze passagens ligadas aos conceitos do Open Codex.</p></div>'+
-  C.map((x,i)=>`<details><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${esc(x.s)}</h3><span>${esc(x.r)}</span></div></summary><div class="in"><p class="verse">“${esc(x.v)}”</p><div class="lens"><strong>Na prática.</strong> ${esc(x.l)}</div><p class="q">${esc(x.p)}</p><button class="btn ghost" data-sharec="${i}">Compartilhar</button></div></details>`).join('')}
- el.innerHTML=html}
+ if(SDS.LIVROS_TRAD[lt]&&!KID())html+=`<p class="note" style="margin:10px 4px 0">${esc(SDS.LIVROS_TRAD[lt].nota)}</p>`;
+ const P=S.pos&&LIVRO[S.pos.b];
+ if(P)html+=`<div class="card"><p class="lbl"><b>Continuar lendo</b></p><h3>${P.nome} ${S.pos.c}</h3><div class="btns"><button class="btn" data-go="ler-${P.code}-${S.pos.c}">Abrir</button></div></div>`;
+ const grid=l=>`<div class="books">${l.map(b=>`<button data-go="livro-${b[0]}">${b[1]}</button>`).join('')}</div>`;
+ if(VER()!='adulto')html+=`<div class="sec"><h2>Histórias da Bíblia</h2><p>${KID()?'Para ler com um adulto.':'Grandes histórias para começar.'}</p></div><div class="books">${SDS.INFANTIL.historias.map(h=>{const [b,c]=h[1].split(' ');return`<button data-go="ler-${b}-${c}">${esc(h[0])}</button>`}).join('')}</div>`;
+ html+=`<div class="sec"><h2>Antigo Testamento</h2></div>${grid(LIVROS.slice(0,39))}<div class="sec"><h2>Novo Testamento</h2></div>${grid(LIVROS.slice(39))}`;
+ if(!KID())html+='<div class="sec"><h2>Versículos do Codex</h2><p>As doze passagens ligadas aos conceitos do Open Codex.</p></div>'+
+  C.map((x,i)=>`<details><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${esc(x.s)}</h3><span>${esc(x.r)}</span></div></summary><div class="in"><p class="verse">“${esc(x.v)}”</p><div class="lens"><strong>Na prática.</strong> ${esc(x.l)}</div><p class="q">${esc(x.p)}</p><button class="btn ghost" data-sharec="${i}">Compartilhar</button></div></details>`).join('');
+ el.innerHTML=html+credito}
 async function renderCapitulo(b,c){const el=$('#biblia'),L=LIVRO[b];if(!L||!(c>=1&&c<=L.caps))return ir('biblia');
  el.innerHTML='<p class="note">Abrindo...</p>';let ch;try{ch=(await livro(b))[c-1]}catch(e){el.innerHTML='<div class="err">Não foi possível abrir este capítulo.</div>';return}
  cap={b,c,vs:ch};S.pos={b,c};lsSet('sds-pos',S.pos);marcarDia();ganhar(3,'biblia:'+hoje());
@@ -267,12 +274,66 @@ async function renderCapitulo(b,c){const el=$('#biblia'),L=LIVRO[b];if(!L||!(c>=
   <p class="note" style="margin:8px 4px">Toque num versículo para compartilhar ou ouvir.</p>
   <div class="chnav">${prev?`<button class="btn ghost" data-go="${prev}">‹ Anterior</button>`:'<span></span>'}${next?`<button class="btn ghost" data-go="${next}">Próximo ›</button>`:''}</div>${credito}`}
 function selRef(){const v=[...sel].sort((a,b)=>a-b);const L=LIVRO[cap.b];let r=`${L.nome} ${cap.c}:${v[0]}`;if(v.length>1)r+=(v[v.length-1]-v[0]==v.length-1)?`-${v[v.length-1]}`:v.slice(1).map(x=>','+x).join('');return{v,r}}
-function renderPlano(id){const p=SDS.PLANOS.find(x=>x.id==id);if(!p)return ir('planos');const st=S.planos[id];const lidos=st?st.lidos||[]:[];
- $('#biblia').innerHTML=`<div class="sec"><button class="link" data-go="planos">‹ Planos</button><h1>${esc(p.titulo)}</h1><p>${p.dias.length} dias · ${lidos.length} lidos</p><div class="bar"><i style="width:${lidos.length/p.dias.length*100}%"></i></div></div>
-  ${st?'':`<div class="btns" style="margin:0 4px"><button class="btn" data-pstart="${id}">Começar este plano</button></div>`}
-  ${p.dias.map((d,i)=>`<details ${st&&i==lidos.length?'open':''}><summary><div class="ico" aria-hidden="true">${lidos.includes(i)?ICON(1):`<span style="font:600 18px Inter">${i+1}</span>`}</div><div class="t"><h3>${esc(d[1])}</h3><span>${esc(refLabel(d[0]))}</span></div>${lidos.includes(i)?'<span class="ok">Lido</span>':''}</summary><div class="in"><div class="reader" data-ptext="${esc(d[0])}"><p class="note">Carregando o texto...</p></div><p class="q">${esc(d[2])}</p><div class="btns">${st?`<button class="btn ${lidos.includes(i)?'ghost':''}" data-pdia="${id}:${i}">${lidos.includes(i)?'Desmarcar':'Marcar como lido'}</button>`:''}<button class="btn ghost" data-pshare="${id}:${i}">Compartilhar</button></div></div></details>`).join('')}${credito}`;
- document.querySelectorAll('[data-ptext]').forEach(async e=>{try{e.innerHTML=`<p>${esc(await refText(e.dataset.ptext))}</p>`}catch(x){e.innerHTML='<p class="note">Texto indisponível.</p>'}})}
-const planoFeito=p=>(S.planos[p.id]?.lidos||[]).length>=p.dias.length;
+/* ============ Planos de leitura montados pela pessoa ============
+   Tipos: um livro sagrado (Bíblia ou Tanakh), um tema comparando tradições, ou um momento da vida.
+   Itens de cada dia: {k:'cap',ref:'JHN 3'} | {k:'ref',ref:'PSA 23:1-6',t,p} | {k:'tema',tema,trad} */
+const MOMENTOS=[{id:'ansiedade',nome:'Quando a ansiedade aperta',temas:['oracao','sofrimento']},{id:'recomeco',nome:'Recomeçar',temas:['perdao','compaixao']},{id:'luto',nome:'Luto e saudade',temas:['morte','sofrimento']}];
+const RITMOS=[[1,'5 minutos','1 leitura por dia'],[2,'10 minutos','2 leituras por dia'],[4,'20 minutos','4 leituras por dia']];
+const PRESETS_LIVRO=[['um','Escolher um livro',null],['evangelhos','Os quatro Evangelhos',['MAT','MRK','LUK','JHN']],['salmos','Salmos e Provérbios',['PSA','PRO']],['tora','A Torá (os cinco livros de Moisés)',['GEN','EXO','LEV','NUM','DEU']],['biblia','A Bíblia inteira',null],['tanakh','O Tanakh inteiro',null]];
+const planoAtual=()=>S.meus.find(p=>p.id==S.planoAtual);
+const planoCompleto=p=>p.lidos.length>=p.dias.length;
+const proxDia=p=>{for(let i=0;i<p.dias.length;i++)if(!p.lidos.includes(i))return i;return p.dias.length-1};
+function salvarPlanos(){lsSet('sds-meus-planos',S.meus);lsSet('sds-plano-atual',S.planoAtual)}
+function rotuloItem(it){if(it.k=='cap')return refLabel(it.ref);if(it.k=='ref')return`${it.t} · ${refLabel(it.ref)}`;const T=TM.find(t=>t.id==it.tema);return`${T?T.nome:''} · ${nomeTrad(it.trad)}`}
+function resumoDia(d){if(d.every(it=>it.k=='tema'&&it.tema==d[0].tema)){const T=TM.find(t=>t.id==d[0].tema);return`${T?T.nome:''}: ${d.map(it=>nomeTrad(it.trad)).join(', ')}`}
+ if(d.every(it=>it.k=='cap')&&d.length>1)return`${refLabel(d[0].ref)} a ${refLabel(d[d.length-1].ref)}`;return d.map(rotuloItem).join(' · ')}
+function planosHub(){const at=planoAtual(),outros=S.meus.filter(p=>p.id!==S.planoAtual);let h='';
+ if(at){const n=at.lidos.length,d=proxDia(at);h+=`<div class="card"><p class="lbl"><b>Plano atual</b> ${planoCompleto(at)?'concluído':`dia ${d+1} de ${at.dias.length}`}</p><h3>${esc(at.titulo)}</h3><div class="bar"><i style="width:${n/at.dias.length*100}%"></i></div><p class="note">${esc(resumoDia(at.dias[d]))}</p><div class="btns"><button class="btn" data-go="plano-${at.id}">${planoCompleto(at)?'Ver o plano':'Seguir com este plano'}</button><button class="btn ghost" data-go="novo-plano">Criar um novo</button></div></div>`}
+ else h+=`<div class="card"><p class="lbl"><b>Novo plano</b> leva 1 minuto</p><h2>Monte o seu plano de leitura</h2><p style="margin:8px 0 0">Responda algumas perguntas: o que ler, de quais tradições e quanto tempo por dia. Você pode ler um livro sagrado inteiro, comparar tradições por tema ou escolher um plano para o momento que está vivendo.</p><div class="btns"><button class="btn" data-go="novo-plano">Montar meu plano</button></div></div>`;
+ if(outros.length)h+=`<div class="sec"><h2>Planos anteriores</h2><p>Retome de onde parou quando quiser.</p></div>`+outros.map(p=>{const n=p.lidos.length;return`<div class="card"><p class="lbl"><b>${planoCompleto(p)?'Concluído':'Pausado'}</b> ${n} de ${p.dias.length} dias</p><h3>${esc(p.titulo)}</h3><div class="bar"><i style="width:${n/p.dias.length*100}%"></i></div><div class="btns">${planoCompleto(p)?`<button class="btn ghost" data-go="plano-${p.id}">Ver</button>`:`<button class="btn" data-pretomar="${p.id}">Retomar do dia ${proxDia(p)+1}</button>`}</div></div>`}).join('');
+ return h}
+let PL=null;
+function minhaFe(){const t=trad();return SDS.LIVROS_TRAD[t]?t:null}
+function novoPL(){const f=minhaFe();PL={passo:'tipo',tipo:null,trad:f||'protestante',preset:null,livro:null,temas:new Set(),trads:f?new Set([f]):new Set(TR.map(t=>t.id)),momento:null,ritmo:null,titulo:''}}
+function opcoes(lista,attr){return lista.map(([v,t,sub])=>`<button class="opt" data-${attr}="${v}"><strong>${esc(t)}</strong>${sub?`<br><span class="ref">${esc(sub)}</span>`:''}</button>`).join('')}
+function chipsTrads(){return`<div class="chips sm">${TR.map(t=>`<button class="chip" data-pltrad="${t.id}" aria-pressed="${PL.trads.has(t.id)}">${esc(t.nome)}</button>`).join('')}</div><div class="btns"><button class="link" data-pltodas="1">Marcar todas</button>${minhaFe()?'<button class="link" data-pltodas="0">Só a minha</button>':''}</div>`}
+function renderNovoPlano(){if(!PL)novoPL();const el=$('#biblia');let h=`<div class="sec"><button class="link" ${PL.passo=='tipo'?'data-go="planos"':'id="pl-voltar"'}>‹ ${PL.passo=='tipo'?'Planos':'Voltar'}</button><h1>Novo plano</h1></div><div class="card">`;
+ if(PL.passo=='tipo')h+=`<p class="lbl"><b>Pergunta 1</b></p><p class="qtext">Que tipo de plano você quer?</p>${opcoes([['livro','Ler um livro sagrado','Do começo ao fim, no seu ritmo'],['tema','Por tema, comparando tradições','Ex.: compaixão no catolicismo, no islã e no budismo'],['momento','Para um momento da vida','Ansiedade, recomeço, luto e saudade']],'pltipo')}`;
+ else if(PL.passo=='fonte')h+=`<p class="lbl"><b>Pergunta 2</b></p><p class="qtext">De qual tradição?</p><div class="chips">${TR.map(t=>`<button class="chip" data-plfonte="${t.id}" aria-pressed="${PL.trad==t.id}">${esc(t.nome)}</button>`).join('')}</div>`;
+ else if(PL.passo=='livro'){const judaico=PL.trad=='judaismo';const ps=PRESETS_LIVRO.filter(p=>judaico?['um','tora','salmos','tanakh'].includes(p[0]):p[0]!='tanakh');
+  h+=`<p class="lbl"><b>Pergunta 3</b></p><p class="qtext">O que você quer ler?</p>${opcoes(ps.map(p=>[p[0],p[1],p[0]=='um'?'Você escolhe o livro a seguir':null]),'plpreset')}`;
+  if(PL.preset=='um'){const lista=judaico?SDS.TANAKH.flatMap(x=>x[1]).map(c=>LIVRO[c]).filter(Boolean):LIVROS.map(b=>LIVRO[b[0]]);h+=`<p class="q">Escolha o livro</p><div class="books">${lista.map(L=>`<button data-pllivro="${L.code}">${L.nome}</button>`).join('')}</div>`}}
+ else if(PL.passo=='semtexto')h+=`<p class="qtext">O texto completo dos livros do ${esc(nomeTrad(PL.trad))} ainda não está no app.</p><p>Você pode montar um plano por tema com os trechos essenciais dessa tradição, comparando ou não com outras.</p><div class="btns"><button class="btn" id="pl-irtema">Montar plano por tema</button></div>`;
+ else if(PL.passo=='temas')h+=`<p class="lbl"><b>Pergunta 2</b></p><p class="qtext">Quais temas você quer ler?</p><div class="chips">${TM.map(T=>`<button class="chip" data-pltema="${T.id}" aria-pressed="${PL.temas.has(T.id)}">${esc(T.nome)}</button>`).join('')}</div><div class="btns"><button class="btn" id="pl-temas-ok">Continuar</button></div>`;
+ else if(PL.passo=='momento')h+=`<p class="lbl"><b>Pergunta 2</b></p><p class="qtext">Que momento você está vivendo?</p>${opcoes(MOMENTOS.map(m=>[m.id,m.nome,null]),'plmomento')}`;
+ else if(PL.passo=='trads')h+=`<p class="lbl"><b>Pergunta 3</b></p><p class="qtext">Com quais tradições?</p><p style="margin:0 0 8px">Escolha uma ou várias. Cada leitura mostra o texto, o ensino, os ritos e uma pergunta.</p>${chipsTrads()}<div class="btns"><button class="btn" id="pl-trads-ok">Continuar</button></div>`;
+ else if(PL.passo=='ritmo')h+=`<p class="lbl"><b>Quase lá</b></p><p class="qtext">Quanto tempo por dia você quer dedicar?</p>${opcoes(RITMOS.map(r=>[r[0],r[1],r[2]]),'plritmo')}`;
+ else if(PL.passo=='resumo'){const dias=montarDias();PL.dias=dias;const at=planoAtual();h+=`<p class="lbl"><b>Seu plano</b> ${dias.length} ${dias.length==1?'dia':'dias'}</p><label class="f" for="pl-titulo" style="margin-top:0">Nome do plano</label><input type="text" id="pl-titulo" maxlength="60" value="${esc(PL.titulo)}" class="busca" style="margin-top:0"><p class="q">Primeiros dias</p><ul class="steps">${dias.slice(0,3).map((d,i)=>`<li>Dia ${i+1}: ${esc(resumoDia(d))}</li>`).join('')}</ul>${at&&!planoCompleto(at)?`<p class="note">O plano atual ("${esc(at.titulo)}") fica pausado e pode ser retomado depois, de onde parou.</p>`:''}<div class="btns"><button class="btn" id="pl-criar">Começar o plano</button></div>`}
+ el.innerHTML=h+'</div>'}
+function montarDias(){let itens=[];const ritmo=PL.ritmo||1;
+ if(PL.tipo=='livro'){let livros;const p=PL.preset;
+  if(p=='um')livros=[PL.livro];else if(p=='biblia')livros=LIVROS.map(b=>b[0]);else if(p=='tanakh')livros=SDS.TANAKH.flatMap(x=>x[1]);else livros=PRESETS_LIVRO.find(x=>x[0]==p)[2];
+  livros.forEach(c=>{const L=LIVRO[c];if(L)for(let i=1;i<=L.caps;i++)itens.push({k:'cap',ref:`${c} ${i}`})})}
+ else{const temas=PL.tipo=='momento'?MOMENTOS.find(m=>m.id==PL.momento).temas:TM.map(t=>t.id).filter(id=>PL.temas.has(id));const trads=TR.map(t=>t.id).filter(id=>PL.trads.has(id));
+  if(PL.tipo=='momento'&&trads.length==1&&['catolico','protestante'].includes(trads[0])){const cur=SDS.PLANOS.find(p=>p.id==PL.momento);if(cur)itens=cur.dias.map(d=>({k:'ref',ref:d[0],t:d[1],p:d[2]}))}
+  if(!itens.length)temas.forEach(tm=>{const T=TM.find(t=>t.id==tm);trads.forEach(id=>{if(T&&T.t[id])itens.push({k:'tema',tema:tm,trad:id})})})}
+ const dias=[];for(let i=0;i<itens.length;i+=ritmo)dias.push(itens.slice(i,i+ritmo));return dias}
+function tituloSugerido(){if(PL.tipo=='livro'){if(PL.preset=='um')return LIVRO[PL.livro]?LIVRO[PL.livro].nome:'Leitura';return PRESETS_LIVRO.find(p=>p[0]==PL.preset)[1]}
+ if(PL.tipo=='momento')return MOMENTOS.find(m=>m.id==PL.momento).nome;
+ const ts=TM.filter(t=>PL.temas.has(t.id)).map(t=>t.nome);return ts.length<=2?ts.join(' e '):`${ts.length} temas`}
+function criarPlano(){if(!PL.dias||!PL.dias.length){toast('O plano ficou sem leituras. Escolha outras opções.');return}const titulo=($('#pl-titulo').value||'').trim()||tituloSugerido();const p={id:'p'+Date.now(),titulo,tipo:PL.tipo,criado:hoje(),dias:PL.dias,lidos:[]};
+ S.meus.push(p);S.planoAtual=p.id;salvarPlanos();PL=null;novaPalavra();toast('Plano criado. Bom caminho!');ir('plano-'+p.id)}
+function itemHTML(it){if(it.k=='cap')return`<div class="trow"><h4>${esc(refLabel(it.ref))}</h4><div class="btns" style="margin-top:6px"><button class="btn ghost" data-go="ler-${it.ref.replace(' ','-')}">Ler o capítulo</button></div></div>`;
+ if(it.k=='ref')return`<div class="trow"><h4>${esc(it.t)}</h4><p class="verse" style="font-size:18px;margin:0" data-bref="${esc(it.ref)}">...</p><p class="ref" style="margin:2px 0 0">${esc(refLabel(it.ref))}</p><p class="q">${esc(it.p)}</p></div>`;
+ const T=TM.find(t=>t.id==it.tema),c=T&&T.t[it.trad];if(!c)return'';
+ return`<div class="trow"><h4>${esc(T.nome)} · ${esc(nomeTrad(it.trad))}</h4>${livroHTML(c.l)}<p class="asp">O que ensina</p><p style="margin:0">${esc(c.e)}</p><p class="asp">Ritos e práticas</p><p style="margin:0">${esc(c.r)}</p><p class="q">${esc(T.pergunta)}</p></div>`}
+let confirmaApagarPlano=null;
+function renderPlano(id){const p=S.meus.find(x=>x.id==id);if(!p)return ir('planos');const n=p.lidos.length,atual=p.id==S.planoAtual,prox=proxDia(p);
+ $('#biblia').innerHTML=`<div class="sec"><button class="link" data-go="planos">‹ Planos</button><h1>${esc(p.titulo)}</h1><p>${p.dias.length} dias · ${n} lidos${atual?' · plano atual':''}</p><div class="bar"><i style="width:${n/p.dias.length*100}%"></i></div></div>
+  ${atual||planoCompleto(p)?'':`<div class="btns" style="margin:0 4px"><button class="btn" data-pretomar="${p.id}">Retomar este plano</button></div>`}
+  ${p.dias.map((d,i)=>`<details ${i==prox&&!planoCompleto(p)?'open':''}><summary><div class="ico" aria-hidden="true">${p.lidos.includes(i)?ICON(1):`<span style="font:600 16px Inter">${i+1}</span>`}</div><div class="t"><h3>Dia ${i+1}</h3><span>${esc(resumoDia(d))}</span></div>${p.lidos.includes(i)?'<span class="ok">Lido</span>':''}</summary><div class="in">${d.map(itemHTML).join('')}<div class="btns"><button class="btn ${p.lidos.includes(i)?'ghost':''}" data-pdia="${p.id}:${i}">${p.lidos.includes(i)?'Desmarcar':'Marcar o dia como lido'}</button></div></div></details>`).join('')}
+  <div class="btns" style="margin:16px 4px">${confirmaApagarPlano==p.id?`<button class="btn" data-papagarok="${p.id}" style="background:var(--ver)">Sim, apagar o plano</button><button class="link" data-papagar="">Cancelar</button>`:`<button class="link" data-papagar="${p.id}">Apagar este plano</button>`}</div>${credito}`;
+ preencherBiblia()}
 
 /* ---------- Mente ---------- */
 function subirCamadaHTML(){const c=CAMI();return c<2?`<p style="margin:10px 0 0">Você está pronto para a camada <strong>${nomeCam(c+1)}</strong>: ${esc(SDS.CAMADAS[c+1].desc)}</p><div class="btns" style="justify-content:center"><button class="btn" id="subir-camada">Subir para ${nomeCam(c+1)}</button></div>`:''}
@@ -509,10 +570,24 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(b.id=='sel-share'&&cap){const {v,r}=selRef();share(`“${v.map(n=>cap.vs[n-1]).join(' ')}”\n(${r})${ASSIN}`)}
  else if(b.id=='sel-speak'&&cap){const {v,r}=selRef();speak(`${r}. `+v.map(n=>cap.vs[n-1]).join(' '),null)}
  else if(b.id=='sel-clear')limparSel();
- else if(d.pstart){S.planos[d.pstart]={inicio:hoje(),lidos:[]};lsSet('sds-planos',S.planos);renderPlano(d.pstart)}
- else if(d.pdia){const [id,i]=d.pdia.split(':');const l=S.planos[id].lidos;const k=+i;const ix=l.indexOf(k);if(ix>=0)l.splice(ix,1);else{l.push(k);marcarDia()}lsSet('sds-planos',S.planos);
-  const p=SDS.PLANOS.find(x=>x.id==id);if(planoFeito(p))toast('Plano concluído! Que palavra ficou com você?');renderPlano(id)}
- else if(d.pshare){const [id,i]=d.pshare.split(':');const p=SDS.PLANOS.find(x=>x.id==id),dd=p.dias[+i];refText(dd[0]).then(t=>share(`“${t}”\n(${refLabel(dd[0])})\n\n${dd[2]}${ASSIN}`))}
+ else if(d.pdia){const [id,i]=d.pdia.split(':');const p=S.meus.find(x=>x.id==id),k=+i,ix=p.lidos.indexOf(k);if(ix>=0)p.lidos.splice(ix,1);else{p.lidos.push(k);marcarDia()}salvarPlanos();if(planoCompleto(p))toast('Plano concluído! Que palavra ficou com você?');novaPalavra();renderPlano(id)}
+ else if(d.pretomar){S.planoAtual=d.pretomar;salvarPlanos();novaPalavra();toast('Plano retomado de onde você parou');ir('plano-'+d.pretomar)}
+ else if(d.papagar!=null){confirmaApagarPlano=d.papagar||null;renderPlano(rota()[1].slice(6))}
+ else if(d.papagarok){S.meus=S.meus.filter(p=>p.id!=d.papagarok);if(S.planoAtual==d.papagarok)S.planoAtual=null;confirmaApagarPlano=null;salvarPlanos();novaPalavra();ir('planos')}
+ else if(d.pltipo){PL.tipo=d.pltipo;PL.passo=d.pltipo=='livro'?'fonte':d.pltipo=='tema'?'temas':'momento';renderNovoPlano()}
+ else if(d.plfonte){PL.trad=d.plfonte;PL.passo=['catolico','protestante','judaismo'].includes(d.plfonte)?'livro':'semtexto';PL.preset=null;renderNovoPlano()}
+ else if(d.plpreset){PL.preset=d.plpreset;if(d.plpreset!='um')PL.passo='ritmo';renderNovoPlano()}
+ else if(d.pllivro){PL.livro=d.pllivro;PL.passo='ritmo';renderNovoPlano()}
+ else if(b.id=='pl-irtema'){PL.tipo='tema';PL.trads=new Set([PL.trad]);PL.passo='temas';renderNovoPlano()}
+ else if(d.pltema){PL.temas.has(d.pltema)?PL.temas.delete(d.pltema):PL.temas.add(d.pltema);renderNovoPlano()}
+ else if(b.id=='pl-temas-ok'){if(!PL.temas.size){toast('Escolha pelo menos um tema');return}PL.passo='trads';renderNovoPlano()}
+ else if(d.plmomento){PL.momento=d.plmomento;PL.passo='trads';renderNovoPlano()}
+ else if(d.pltrad){PL.trads.has(d.pltrad)?PL.trads.delete(d.pltrad):PL.trads.add(d.pltrad);renderNovoPlano()}
+ else if(d.pltodas!=null){PL.trads=d.pltodas=='1'?new Set(TR.map(t=>t.id)):new Set([minhaFe()]);renderNovoPlano()}
+ else if(b.id=='pl-trads-ok'){if(!PL.trads.size){toast('Escolha pelo menos uma tradição');return}PL.passo='ritmo';renderNovoPlano()}
+ else if(d.plritmo){PL.ritmo=+d.plritmo;PL.passo='resumo';PL.titulo=tituloSugerido();renderNovoPlano()}
+ else if(b.id=='pl-criar')criarPlano();
+ else if(b.id=='pl-voltar'){const ant={fonte:'tipo',livro:'fonte',semtexto:'fonte',temas:'tipo',momento:'tipo',trads:PL.tipo=='momento'?'momento':'temas',ritmo:PL.tipo=='livro'?'livro':'trads',resumo:'ritmo'};PL.passo=ant[PL.passo]||'tipo';renderNovoPlano()}
  else if(d.study!=null){const i=d.study,kid=KID(),pr=kid?S.progk:S.prog;pr[i]=!pr[i];lsSet(kid?'sds-progk':'sds-prog',pr);if(pr[i]){marcarDia();ganhar(5,`cx${S.ciclos}:${i}`)}renderMente();if((kid?SDS.INFANTIL.conceitos:PENS).every((x,k)=>pr[k]))$('#cycle').scrollIntoView({block:'start'})}
  else if(d.speakk!=null){const x=SDS.INFANTIL.conceitos[+d.speakk];speak(`${x.sab} Desafio: ${x.des}`,b)}
  else if(d.humor!=null){S.humor={d:hoje(),i:+d.humor};lsSet('sds-humor',S.humor);marcarDia();renderHumor();ganhar(1,'humor:'+hoje())}

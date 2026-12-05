@@ -75,8 +75,32 @@ with sync_playwright() as p:
       const f=await fetch('biblia/'+m[1]+'.json');if(!f.ok){out.push(r);continue}const j=await f.json();const c=j[+m[2]-1];
       if(!c||(m[3]&&!c[+(m[4]||m[3])-1]))out.push(r)}return out}""")
     ok(bad == [], 'referências inválidas: ' + str(bad))
-    pg.click('[data-go=plano-ansiedade]'); pg.click('[data-pstart=ansiedade]'); pg.wait_for_timeout(500)
-    pg.click('[data-pdia="ansiedade:0"]'); ok(pg.locator('.ok').count() >= 1, 'dia do plano marcado')
+    # planos montados pela pessoa: momento da vida
+    pg.goto(U + '#novo-plano'); pg.wait_for_timeout(300)
+    pg.click('[data-pltipo=momento]'); pg.click('[data-plmomento=ansiedade]'); pg.click('#pl-trads-ok'); pg.click('[data-plritmo="1"]')
+    ok('7 dias' in pg.inner_text('#biblia'), 'plano de momento com 7 dias'); pg.click('#pl-criar'); pg.wait_for_timeout(500)
+    ok('Filipenses' in pg.inner_text('#biblia'), 'plano mostra a leitura')
+    pg.click('[data-pdia$=":0"]'); ok(pg.locator('.ok').count() >= 1, 'dia do plano marcado')
+    plano1 = pg.evaluate("localStorage.getItem('sds-plano-atual')").strip('"')
+    # plano por tema misturando tradições
+    pg.goto(U + '#planos'); pg.wait_for_timeout(300); pg.click('#biblia [data-go=novo-plano]')
+    pg.click('[data-pltipo=tema]'); pg.click('[data-pltema=compaixao]'); pg.click('[data-pltema=perdao]'); pg.click('#pl-temas-ok')
+    pg.click('[data-pltodas="1"]'); pg.click('#pl-trads-ok'); pg.click('[data-plritmo="2"]')
+    ok('8 dias' in pg.inner_text('#biblia'), 'tema x 8 tradições em 2 por dia'); ok('pausado' in pg.inner_text('#biblia'), 'aviso de plano pausado')
+    pg.click('#pl-criar'); pg.wait_for_timeout(500)
+    t = pg.inner_text('#biblia'); ok('Catolicismo' in t and 'Protestantismo' in t and 'O que ensina' in t, 'dia mistura tradições')
+    # plano de livro
+    pg.goto(U + '#novo-plano'); pg.wait_for_timeout(300)
+    pg.click('[data-pltipo=livro]'); pg.click('[data-plfonte=isla]'); ok('ainda não está no app' in pg.inner_text('#biblia'), 'sem texto completo do Alcorão')
+    pg.click('#pl-voltar'); pg.click('[data-plfonte=protestante]'); pg.click('[data-plpreset=um]'); pg.click('[data-pllivro=JON]'); pg.click('[data-plritmo="1"]')
+    ok('4 dias' in pg.inner_text('#biblia'), 'Jonas em 4 dias'); pg.click('#pl-criar'); pg.wait_for_timeout(400)
+    # retomar plano anterior
+    pg.goto(U + '#planos'); pg.wait_for_timeout(300)
+    ok(pg.locator('[data-pretomar]').count() == 2, 'dois planos pausados para retomar')
+    pg.click(f'[data-pretomar="{plano1}"]'); pg.wait_for_timeout(400)
+    ok('plano atual' in pg.inner_text('#biblia'), 'plano retomado vira o atual')
+    pg.goto(U + '#hoje'); pg.wait_for_timeout(300); ok('Seu plano de leitura' in pg.inner_text('#h-plano') and 'dia 2' in pg.inner_text('#h-plano'), 'Hoje retoma do dia 2')
+    ok('Do seu plano' in pg.inner_text('#hoje-c'), 'palavra do dia vem do plano')
     # mente
     pg.click('[data-tab=mente]'); ok(pg.locator('[data-study]').count() == 12, '12 pensadores')
     ok('Para estudar' in pg.inner_text('#thinkers'), 'Sábio vê fontes na Mente')
