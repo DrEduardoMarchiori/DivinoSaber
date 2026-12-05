@@ -1,6 +1,6 @@
 /* Divino Saber · lógica do app. O conteúdo fica em conteudo.js */
 {
-const VERSAO='0.4.0';
+const VERSAO='0.5.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -26,7 +26,8 @@ const C=SDS.CONCEITOS;
 const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Sem espaço para guardar no celular')}};
 const S={entries:lsGet('sds-diario',[]),prog:lsGet('sds-prog',{}),ciclos:lsGet('sds-ciclos',0),perfil:lsGet('sds-perfil',null),mapa:lsGet('sds-mapa',null),
- dias:lsGet('sds-dias',[]),hab:lsGet('sds-hab',{}),pos:lsGet('sds-pos',null),planos:lsGet('sds-planos',{}),aj:lsGet('sds-ajustes',{zoom:100,tema:'auto',lembrete:false,hora:'07:30'}),abertura:lsGet('sds-abertura',false),humor:lsGet('sds-humor',null),progk:lsGet('sds-progk',{})};
+ dias:lsGet('sds-dias',[]),hab:lsGet('sds-hab',{}),pos:lsGet('sds-pos',null),planos:lsGet('sds-planos',{}),aj:lsGet('sds-ajustes',{zoom:100,tema:'auto',lembrete:false,hora:'07:30'}),abertura:lsGet('sds-abertura',false),humor:lsGet('sds-humor',null),progk:lsGet('sds-progk',{}),
+ pts:lsGet('sds-pts',0),ganhos:lsGet('sds-ganhos',{}),med:lsGet('sds-med',{}),lidos:lsGet('sds-lidos',{dic:{},crer:{},rito:{},festa:{}}),jor:lsGet('sds-jor',{})};
 lsSet('sds-versao',4);
 const CAMS=['neofito','acolito','sabio'];
 const versaoPorIdade=i=>i<=12?'infantil':i<=17?'jovem':'adulto';
@@ -84,18 +85,46 @@ function sequencia(){const set=new Set(S.dias);let n=0,d=new Date();if(!set.has(
 function marcarDia(){const k=hoje();if(S.dias.includes(k))return;S.dias.push(k);if(S.dias.length>800)S.dias=S.dias.slice(-800);lsSet('sds-dias',S.dias);
  const n=sequencia();if(MARCOS.includes(n))toast(n==40?'40 dias seguidos! Como os 40 dias no deserto: você atravessou.':`${n} dias seguidos! Que bela constância.`);renderConstancia()}
 function renderConstancia(){const n=sequencia(),set=new Set(S.dias);const prox=MARCOS.find(m=>m>n)||n+1;
- $('#streak-chip').textContent=n?`${n} ${n>1?'dias':'dia'}`:'';if(!$('#constancia'))return;
+ if(KID())renderPontos();else $('#streak-chip').textContent=n?`${n} ${n>1?'dias':'dia'}`:'';if(!$('#constancia'))return;
  let dots='';for(let i=6;i>=0;i--){const d=addDias(new Date(),-i);dots+=`<i class="${set.has(ymd(d))?'on':''}">${'DSTQQSS'[d.getDay()]}</i>`}
  $('#constancia').innerHTML=`<p class="lbl"><b>Constância</b> Um passo por dia</p><div class="row"><div><span class="big">${n}</span> <span>${n==1?'dia seguido':'dias seguidos'}</span></div></div><div class="dots" aria-label="Últimos 7 dias">${dots}</div><p class="note">${n?`Faltam ${prox-n} para o marco de ${prox} dias.`:(KID()?'Ouça a palavra, faça a atividade ou escreva no caderno: tudo conta!':'Leia a palavra, ore, escreva ou cuide do corpo: qualquer passo conta para o dia.')}</p>`}
+
+/* ---------- pontos, níveis e medalhas (versão infantil) ---------- */
+const I=SDS.INFANTIL;
+function nivel(p=S.pts){let k=0;I.niveis.forEach((n,i)=>{if(p>=n[0])k=i});const prox=I.niveis[k+1];return{i:k,nome:I.niveis[k][1],prox:prox?prox[0]:null,base:I.niveis[k][0]}}
+const contar=pre=>Object.keys(S.ganhos).filter(k=>k.startsWith(pre)).length;
+function ganhar(pts,chave){if(!KID())return;if(chave){if(S.ganhos[chave])return;S.ganhos[chave]=hoje();lsSet('sds-ganhos',S.ganhos)}
+ const antes=nivel().i;S.pts+=pts;lsSet('sds-pts',S.pts);toast(`+${pts} ${pts==1?'ponto':'pontos'}`);renderPontos();
+ const fila=[];if(nivel().i>antes)fila.push({nivel:nivel().nome});checarMedalhas(fila);if(fila.length)celebrar(fila)}
+function jorFeitos(id){return(S.jor[id]&&S.jor[id].feitos)||[]}
+function checarMedalhas(fila=[]){const seq=sequencia(),todos=(o,l)=>l.every(x=>o[x[0]]);
+ const cond={primeiro:S.pts>0,dias7:seq>=7,dias21:seq>=21,dias40:seq>=40,ouvir7:contar('ouvir:')>=7,coracao7:contar('humor:')>=7,caderno5:S.entries.length>=5,
+  palavras10:Object.keys(S.lidos.dic).length>=10,palavras:todos(S.lidos.dic,I.dicionario),cremos:todos(S.lidos.crer,I.cremos),ritos:todos(S.lidos.rito,I.ritos),festas:todos(S.lidos.festa,I.festas),
+  codex:I.conceitos.every((x,i)=>S.progk[i])};
+ I.jornadas.forEach(j=>cond[j.id]=jorFeitos(j.id).length>=j.dias);
+ I.medalhas.forEach(([id,nome,desc])=>{if(cond[id]&&!S.med[id]){S.med[id]=hoje();fila.push({id,nome,desc})}});lsSet('sds-med',S.med);return fila}
+function medSVG(on,i=0){const cores=['#2a3bb0','#d4372a','#1f7a5a','#b8860b'];const c=cores[i%4];
+ return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 6h12l8 30H42zM66 6H54l-8 30h12z" fill="${on?c:'#999'}" opacity=".85"/><circle cx="50" cy="62" r="30" fill="${on?c:'#bbb'}"/><circle cx="50" cy="62" r="23" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/><path d="M50 46l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L50 70l-9.4 5.1 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#fff"/></svg>`}
+function celebrar(fila){const el=$('#celebra');if(el.classList.contains('on')&&fila!==celebrar.fila){celebrar.fila=(celebrar.fila||[]).concat(fila);return}const x=fila.shift();if(!x)return;const ix=x.id?I.medalhas.findIndex(m=>m[0]==x.id):0;
+ el.innerHTML=`<div class="in">${x.id?medSVG(true,ix):SV(SIG[4])}<p class="lbl" style="justify-content:center;margin-top:10px"><b>${x.id?'Nova medalha!':'Você subiu de nível!'}</b></p><h2>${esc(x.id?x.nome:x.nivel)}</h2><p>${esc(x.id?x.desc:'Sua árvore está crescendo. Continue cuidando dela um pouquinho todo dia!')}</p><button class="btn" id="celebra-ok">Oba!</button></div>`;
+ el.classList.add('on');celebrar.fila=fila}
+function renderPontos(){if(!KID())return;$('#streak-chip').textContent=`${S.pts} ${S.pts==1?'ponto':'pts'}`;const el=$('#arvore');if(!el)return;const n=nivel(),tot=I.medalhas.length,tem=Object.keys(S.med).length;
+ const pct=n.prox?Math.round((S.pts-n.base)/(n.prox-n.base)*100):100;
+ el.innerHTML=`<p class="lbl"><b>Minha árvore</b> ${S.pts} pontos</p><div class="row"><div class="ico" aria-hidden="true">${ICON(4)}</div><div><h3>${n.nome}</h3><p class="ref">${n.prox?`Faltam ${n.prox-S.pts} pontos para o próximo nível`:'Nível máximo!'}</p></div></div><div class="bar"><i style="width:${pct}%"></i></div><p class="note">Medalhas: ${tem} de ${tot}</p><div class="btns"><button class="btn ghost" data-go="medalhas">Ver medalhas</button></div>`}
+function renderMedalhas(){const n=nivel();
+ $('#medalhas').innerHTML=`<div class="sec"><button class="link" data-go="hoje">‹ Voltar</button><h1>Minhas medalhas</h1><p>${S.pts} pontos · nível ${n.nome}</p></div>
+ <div class="card"><p class="lbl"><b>Níveis</b> Da semente à árvore com frutos</p>${I.niveis.map((v,i)=>`<div class="setrow"><span>${i<=n.i?'<strong>':''}${v[1]}${i<=n.i?'</strong>':''}</span><span class="ref">${v[0]} pts</span></div>`).join('')}</div>
+ <div class="meds">${I.medalhas.map((m,i)=>`<div class="med ${S.med[m[0]]?'':'off'}">${medSVG(!!S.med[m[0]],i)}<h4>${esc(m[1])}</h4><p>${esc(m[2])}</p></div>`).join('')}</div>
+ <div class="card"><p class="lbl"><b>Como ganhar pontos</b></p><ul class="steps"><li>Dia de jornada feito: 10 pontos (e 50 ao terminar a jornada)</li><li>Curiosidade aprendida: 5 · Escrever no caderno: 5 por dia</li><li>Palavra, crença, rito ou festa aprendidos: 2 ou 3</li><li>Ouvir a palavra, ler uma história da Bíblia, respirar, contar como está: todo dia</li></ul></div>`}
 
 /* ---------- navegação ---------- */
 const TABS=[['hoje','Hoje',1],['biblia','Bíblia',12],['mente','Mente',11],['corpo','Corpo',4],['diario','Diário',8]];
 function renderTabs(){const nomes=KID()?{mente:'Saber',diario:'Caderno'}:{};$('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button data-tab="${k}">${SV(SIG[i])}${nomes[k]||l}</button>`).join('')}
-function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];return[['hoje','mente','corpo','diario','ajustes'].includes(h)?h:'hoje',h]}
+function rota(){const h=(location.hash||'#hoje').slice(1);if(/^(ler|livro|plano)-/.test(h)||h=='biblia'||h=='planos')return['biblia',h];return[['hoje','mente','corpo','diario','ajustes','medalhas'].includes(h)?h:'hoje',h]}
 function show(){const [v,h]=rota();stopSpeak();limparSel();
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id=='v-'+v));
  document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab==v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
+ if(v=='biblia')renderBiblia(h);if(v=='ajustes')renderAjustes();if(v=='medalhas')renderMedalhas();if(v=='hoje'){if(!KID())renderPlanoHoje();renderConstancia()}
  window.scrollTo(0,0)}
 window.addEventListener('hashchange',show);
 const ir=h=>{if(location.hash=='#'+h)show();else location.hash=h};
@@ -109,6 +138,7 @@ function renderHoje(){const el=$('#hoje-c'),nome=S.perfil&&S.perfil.nome?`, ${es
   const hist=SDS.INFANTIL.historias[k%SDS.INFANTIL.historias.length];const [hb,hc]=hist[1].split(' ');
   el.innerHTML=`<p class="date" style="margin:0 4px 10px">${saud()}${nome}! Hoje é ${data}.</p>
   <div class="hero"><div><small>História do dia</small><h1>${esc(x.t)}</h1><p>${esc(x.h)}</p></div><div class="sg">${ICON(D.c)}</div></div>
+  <div class="card" id="arvore"></div>
   <div class="card"><p class="lbl"><b>Palavra do dia</b> ${esc(x.r)}</p><p class="verse">“${esc(x.v)}”</p><div class="btns"><button class="btn" id="speak-verse">Ouvir</button><button class="btn ghost" id="share-verse">Compartilhar</button></div></div>
   <div class="card"><p class="lbl"><b>Para conversar</b> com a família</p><h3>${esc(x.p)}</h3><p class="q">Atividade</p><p style="margin:4px 0 0">${esc(x.at)}</p></div>
   ${cam>=1?`<div class="card"><p class="lbl"><b>Você sabia?</b></p><p style="margin:0">${esc(x.sab)}</p>${cam>=2?`<p class="q">Desafio</p><p style="margin:4px 0 0">${esc(x.des)}</p>`:''}</div>`:''}
@@ -116,7 +146,7 @@ function renderHoje(){const el=$('#hoje-c'),nome=S.perfil&&S.perfil.nome?`, ${es
   <div class="card" id="constancia"></div>
   <div class="card"><p class="lbl"><b>Bíblia</b> História para ler com um adulto</p><h3>${esc(hist[0])}</h3><div class="btns"><button class="btn ghost" data-go="ler-${hb}-${hc}">Ler a história</button></div></div>
   <div class="card"><p class="lbl"><b>Meu jeito de viver</b></p><p class="verse" style="font-size:19px">Hoje eu vou falar a verdade, ajudar alguém e lembrar de Deus.</p><button class="btn ghost" id="orient">Combinado!</button></div>`;
-  renderHumor()}
+  renderHumor();renderPontos()}
  else{versoHoje=D.v||'';refHoje=D.refTxt||'';
   el.innerHTML=`<p class="date" style="margin:0 4px 10px">${saud()}${nome}. ${data}.</p>
   <div class="hero"><div><small>${C[D.c].n} · ${D.c+1} de 12</small><h1>${esc(D.tit)}</h1><p>${esc(D.exp)}</p></div><div class="sg">${ICON(D.c)}</div></div>
@@ -190,7 +220,7 @@ async function renderBiblia(h){const el=$('#biblia');await pBiblia;
  el.innerHTML=html}
 async function renderCapitulo(b,c){const el=$('#biblia'),L=LIVRO[b];if(!L||!(c>=1&&c<=L.caps))return ir('biblia');
  el.innerHTML='<p class="note">Abrindo...</p>';let ch;try{ch=(await livro(b))[c-1]}catch(e){el.innerHTML='<div class="err">Não foi possível abrir este capítulo.</div>';return}
- cap={b,c,vs:ch};S.pos={b,c};lsSet('sds-pos',S.pos);marcarDia();
+ cap={b,c,vs:ch};S.pos={b,c};lsSet('sds-pos',S.pos);marcarDia();ganhar(3,'biblia:'+hoje());
  const prev=c>1?`ler-${b}-${c-1}`:(L.i>0?`ler-${LIVROS[L.i-1][0]}-${LIVROS[L.i-1][3]}`:null);
  const next=c<L.caps?`ler-${b}-${c+1}`:(L.i<65?`ler-${LIVROS[L.i+1][0]}-1`:null);
  el.innerHTML=`<div class="sec"><button class="link" data-go="livro-${b}">‹ ${L.nome}</button><h1>${L.nome} ${c}</h1></div>
@@ -215,9 +245,43 @@ function renderMente(){const kid=KID();
  const lista=kid?SDS.INFANTIL.conceitos:PENS,prog=kid?S.progk:S.prog,tot=lista.length,n=lista.filter((x,i)=>prog[i]).length,hj=doyOf(new Date())%tot;
  $('#prog').style.width=(n/tot*100)+'%';$('#prog-t').textContent=`${n} de ${tot} ${kid?'aprendidos':'estudados'}`+(S.ciclos?` · ${S.ciclos} ${S.ciclos>1?'ciclos completos':'ciclo completo'}`:'');
  $('#cycle').innerHTML=n==tot?`<div class="card seal"><div class="ico" aria-hidden="true">${ICON(11)}</div><h2>Ciclo completo</h2><p style="margin:8px 0 0">${kid?'Você aprendeu todas as curiosidades! Que tal começar de novo e contar tudo para alguém da sua família?':'Você percorreu todos os pensadores e conceitos do Codex, do Zero aos Números. Como as estações, o caminho recomeça, e cada volta é mais funda que a anterior.'}</p>${subirCamadaHTML()}<div class="btns" style="justify-content:center"><button class="btn ${CAMI()<2?'ghost':''}" id="cycle-new">Começar novo ciclo</button><button class="btn ghost" id="cycle-share">Compartilhar</button></div></div>`:'';
- if(kid){$('#thinkers').innerHTML=lista.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${esc(x.t)}</h3><span>Curiosidade ${i+1}</span></div>${prog[i]?'<span class="ok">Aprendi</span>':''}</summary><div class="in"><p>${esc(x.sab)}</p><div class="lens"><strong>Desafio:</strong> ${esc(x.des)}</div><div class="btns"><button class="btn ${prog[i]?'ghost':''}" data-study="${i}">${prog[i]?'Desmarcar':'Aprendi!'}</button><button class="btn ghost speak" data-speakk="${i}">Ouvir</button></div></div></details>`).join('');return}
+ if(kid){renderSaber();return}
  const cam=CAMI();
  $('#thinkers').innerHTML=PENS.map((x,i)=>`<details ${(op.length?op[i]:i==hj)?'open':''}><summary><div class="ico" aria-hidden="true">${ICON(x.c%12)}</div><div class="t"><h3>${esc(x.w)}</h3><span>${i+1} · ${esc(C[x.c%12].n)} · ${esc(x.d)}</span></div>${prog[i]?'<span class="ok">Estudado</span>':''}</summary><div class="in"><p>${esc(x.i)}</p><div class="lens"><strong>E o que isso tem a ver com a fé?</strong> ${esc(x.b)}</div>${i<12&&cam>=1?`<p class="q">Ir mais fundo</p><p style="margin:4px 0 0">${esc(SDS.APROFUNDAR[i].a)}</p>${cam>=2?`<p style="margin:10px 0 0">${esc(SDS.APROFUNDAR[i].s)}</p><p class="note"><strong>Para estudar:</strong> ${esc(SDS.APROFUNDAR[i].f)}</p>`:''}`:''}<div class="btns"><button class="btn ${prog[i]?'ghost':''}" data-study="${i}">${prog[i]?'Desmarcar':'Marcar como estudado'}</button><button class="btn ghost speak" data-speakp="${i}">Ouvir</button></div></div></details>`).join('')}
+
+/* ---------- Saber (versão infantil) ---------- */
+let saberAba='dic',busca='';
+const ABAS=[['dic','Palavras'],['codex','Codex'],['crer','Cremos'],['rito','Ritos'],['festa','Festas']];
+function itemKid(tipo,i,titulo,sub,corpo,lido,pts){return`<details><summary><div class="ico" aria-hidden="true">${lido?ICON(1):ICON(tipo=='dic'?12:tipo=='festa'?2:tipo=='rito'?4:7)}</div><div class="t"><h3>${esc(titulo)}</h3>${sub?`<span>${esc(sub)}</span>`:''}</div>${lido?'<span class="ok">Aprendi</span>':''}</summary><div class="in">${corpo}<div class="btns">${lido?'':`<button class="btn" data-lido="${tipo}:${i}">Aprendi! +${pts}</button>`}<button class="btn ghost speak" data-falar="${tipo}:${i}">Ouvir</button></div></div></details>`}
+function textoKid(tipo,i){const d=I.dicionario,c=I.cremos,r=I.ritos,f=I.festas;
+ if(tipo=='dic')return`${d[i][0]}. ${d[i][1]}`;if(tipo=='crer')return`${c[i][0]}. ${c[i][1]} ${c[i][3]}: ${c[i][2]}`;
+ if(tipo=='rito')return`${r[i][0]}. ${r[i][1]} ${r[i][2]}`;if(tipo=='festa')return`${f[i][0]}, ${f[i][1]}. ${f[i][2]}`;const x=I.conceitos[i];return`${x.sab} Desafio: ${x.des}`}
+function renderSaber(){const tot=I.dicionario.length+I.cremos.length+I.ritos.length+I.festas.length+12;
+ const n=Object.keys(S.lidos.dic).length+Object.keys(S.lidos.crer).length+Object.keys(S.lidos.rito).length+Object.keys(S.lidos.festa).length+I.conceitos.filter((x,i)=>S.progk[i]).length;
+ $('#prog').style.width=(n/tot*100)+'%';$('#prog-t').textContent=`${n} de ${tot} aprendidos`;
+ const nCx=I.conceitos.filter((x,i)=>S.progk[i]).length;
+ $('#cycle').innerHTML=saberAba=='codex'&&nCx==12?`<div class="card seal"><div class="ico" aria-hidden="true">${ICON(11)}</div><h2>Ciclo completo</h2><p style="margin:8px 0 0">Você aprendeu todas as curiosidades do Codex! Que tal contar tudo para alguém da sua família?</p>${subirCamadaHTML()}<div class="btns" style="justify-content:center"><button class="btn ghost" id="cycle-new">Começar de novo</button></div></div>`:'';
+ let h=`<div class="seg five">${ABAS.map(([k,l])=>`<button aria-pressed="${saberAba==k}" data-aba="${k}">${l}</button>`).join('')}</div>`;
+ if(saberAba=='dic'){const q=busca.trim().toLowerCase();const lista=I.dicionario.map((d,i)=>[d,i]).filter(([d])=>!q||d[0].toLowerCase().includes(q)||d[1].toLowerCase().includes(q));
+  h+=`<input class="busca" id="busca" type="search" placeholder="Procurar uma palavra" value="${esc(busca)}" aria-label="Procurar uma palavra">`+(lista.length?lista.map(([d,i])=>itemKid('dic',i,d[0],null,`<p>${esc(d[1])}</p>`,S.lidos.dic[d[0]],2)).join(''):'<p class="note">Nenhuma palavra encontrada.</p>')}
+ else if(saberAba=='codex')h+=I.conceitos.map((x,i)=>`<details><summary><div class="ico" aria-hidden="true">${ICON(i)}</div><div class="t"><h3>${esc(x.t)}</h3><span>Curiosidade ${i+1}</span></div>${S.progk[i]?'<span class="ok">Aprendi</span>':''}</summary><div class="in"><p>${esc(x.sab)}</p><div class="lens"><strong>Desafio:</strong> ${esc(x.des)}</div><div class="btns"><button class="btn ${S.progk[i]?'ghost':''}" data-study="${i}">${S.progk[i]?'Desmarcar':'Aprendi! +5'}</button><button class="btn ghost speak" data-falar="codex:${i}">Ouvir</button></div></div></details>`).join('');
+ else if(saberAba=='crer')h+=`<p class="note" style="margin:10px 4px 0">O que a nossa fé ensina, em poucas palavras.</p>`+I.cremos.map((c,i)=>itemKid('crer',i,c[0],c[3],`<p>${esc(c[1])}</p><p class="verse" style="font-size:18px">“${esc(c[2])}”</p>`,S.lidos.crer[i],3)).join('');
+ else if(saberAba=='rito')h+=`<p class="note" style="margin:10px 4px 0">Ritos são jeitos especiais de celebrar o que é importante.</p>`+I.ritos.map((r,i)=>itemKid('rito',i,r[0],r[4],`<p>${esc(r[1])}</p><p><strong>Como acontece:</strong> ${esc(r[2])}</p><p class="verse" style="font-size:18px">“${esc(r[3])}”</p>`,S.lidos.rito[i],3)).join('');
+ else h+=`<p class="note" style="margin:10px 4px 0">As festas que marcam o ano da fé.</p>`+I.festas.map((f,i)=>itemKid('festa',i,f[0],f[1],`<p>${esc(f[2])}</p><p class="verse" style="font-size:18px">“${esc(f[3])}” <span class="ref">${esc(f[4])}</span></p>`,S.lidos.festa[i],3)).join('');
+ $('#thinkers').innerHTML=h}
+
+/* ---------- Práticas (versão infantil): jornadas longas de práticas curtas ---------- */
+function diaJornada(J,i){let P;if(J.p)P=J.p[i%J.p.length];else{const base=I.jornadas.filter(x=>x.p);const Jb=base[i%base.length];P=Jb.p[Math.floor(i/base.length)%Jb.p.length]}
+ const m=J.m[Math.min(J.m.length-1,Math.floor(i/7))];
+ const t=P[1].replace(/\{m5\}/g,m*5).replace(/\{m\} minuto\(s\)/g,m==1?'1 minuto':`${m} minutos`).replace(/\{m\} pessoa\(s\)/g,m==1?'1 pessoa':`${m} pessoas`).replace(/\{m\}/g,m);return{t:P[0],x:t,nivel:Math.min(J.m.length,Math.floor(i/7)+1)}}
+function renderKidPraticas(){const el=$('#kidpraticas');if(!KID()){el.innerHTML='';return}
+ const intro=I.praticas.map(p=>`<details><summary><div class="ico" aria-hidden="true">${ICON(7)}</div><div class="t"><h3>${esc(p[0])}</h3><span>O que é?</span></div></summary><div class="in"><p>${esc(p[1])}</p><p><strong>Por que faz bem:</strong> ${esc(p[2])}</p><p class="verse" style="font-size:17px">${esc(p[3])}</p></div></details>`).join('');
+ const jors=I.jornadas.map(J=>{const f=jorFeitos(J.id),n=f.length,fim=n>=J.dias,hj=f.includes(hoje()),ativa=!!S.jor[J.id];
+  let corpo='';if(fim)corpo=`<p class="tag">Jornada completa! Medalha conquistada.</p>`;
+  else if(ativa){const d=diaJornada(J,hj?n-1:n);corpo=`<div class="jday"><p class="lbl" style="margin:0 0 4px"><b>Dia ${hj?n:n+1} de ${J.dias}</b> nível ${d.nivel}</p><h3>${esc(d.t)}</h3><p style="margin:6px 0 0">${esc(d.x)}</p></div><div class="btns">${hj?`<button class="btn ghost" disabled>Feito hoje! Volte amanhã</button>`:`<button class="btn" data-jfiz="${J.id}">Fiz! +10</button><button class="btn ghost speak" data-jfalar="${J.id}">Ouvir</button>`}</div>`}
+  else corpo=`<div class="btns"><button class="btn ghost" data-jcomecar="${J.id}">Começar jornada</button></div>`;
+  return`<div class="card"><div class="row"><div class="ico" aria-hidden="true">${ICON(J.ico)}</div><div><h3>${esc(J.nome)}</h3><p class="ref">${J.dias} dias · ${esc(J.desc)}</p></div></div>${ativa?`<div class="bar"><i style="width:${n/J.dias*100}%"></i></div><p class="note" style="margin-top:6px">${n} de ${J.dias} dias</p>`:''}${corpo}</div>`}).join('');
+ el.innerHTML=`<div class="card"><p class="lbl"><b>Práticas</b> Para o corpo e para a alma</p><h2>Pequenas práticas, grandes jornadas</h2><p style="margin:8px 0 0">Cada dia, uma prática curtinha. Faça uma por dia em cada jornada e ganhe pontos e medalhas. Peça ajuda a um adulto quando precisar.</p></div>${jors}<div class="sec"><h2>O que são as práticas?</h2></div>${intro}<div class="sec"><h2>Cuidar do corpo</h2></div>`}
 
 /* ---------- Corpo ---------- */
 const faixa=id=>Math.max(0,SDS.FAIXAS.findIndex(f=>id>=f[0]&&id<=f[1]));
@@ -249,7 +313,7 @@ function renderPraticas(){$('#practices').innerHTML=KID()?'':SDS.PRATICAS.map(p=
 let bt=null;
 function breathStop(msg){clearTimeout(bt);bt=null;$('#bstart').textContent='Começar';$('#orb').style.transitionDuration='1s';$('#orb').style.transform='scale(.55)';$('#phase').textContent=msg||'Quando quiser, comece'}
 function breathRun(){const P=[['Puxe o ar',4,1],['Segure',2,1],['Solte devagar',6,.55]];let cyc=0,k=0;
- const step=()=>{if(k==3){k=0;cyc++}if(cyc==5){breathStop('Pronto. Corpo e alma no mesmo compasso.');marcarDia();return}
+ const step=()=>{if(k==3){k=0;cyc++}if(cyc==5){breathStop('Pronto. Corpo e alma no mesmo compasso.');marcarDia();ganhar(3,'resp:'+hoje());return}
   const [n,s,sc]=P[k++];$('#phase').textContent=`${n} · ${s}s`;$('#phase-n').textContent=`Vez ${cyc+1} de 5`;
   const o=$('#orb');o.style.transitionDuration=s+'s';o.style.transform=`scale(${sc})`;bt=setTimeout(step,s*1000)};step()}
 
@@ -262,7 +326,7 @@ function renderForm(){const e=EXS()[$('#ex').value]||Object.values(EXS())[0];$('
 let apagar=null;
 function renderDiario(){$('#count').textContent=S.entries.length?`${S.entries.length} no total`:'';
  $('#entries').innerHTML=S.entries.length?S.entries.map(x=>`<div class="entry"><h4>${esc(x.titulo)}</h4><time>${esc(new Date(x.t).toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}</time><dl>${(x.campos||[]).map(f=>`<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl>${apagar==x.id?`<button class="del" data-delok="${esc(x.id)}" style="color:var(--ver)">Confirmar: apagar este registro</button> <button class="del" data-delno>Cancelar</button>`:`<button class="del" data-del="${esc(x.id)}">Apagar</button>`}</div>`).join(''):`<p class="note" style="margin:0">${KID()?'Nada escrito ainda. Que tal começar pelo "Hoje eu agradeço"?':'Nada escrito ainda. Comece por "Quando estou dividido": é o mais rápido.'}</p>`}
-function addEntry(titulo,campos){const x={id:'l'+Date.now(),t:Date.now(),titulo,campos};S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario();marcarDia();toast('Guardado no diário')}
+function addEntry(titulo,campos){const x={id:'l'+Date.now(),t:Date.now(),titulo,campos};S.entries.unshift(x);lsSet('sds-diario',S.entries);renderDiario();marcarDia();toast(KID()?'Guardado no caderno':'Guardado no diário');ganhar(5,'caderno:'+hoje())}
 
 /* ---------- Ajustes ---------- */
 function aplicarAjustes(){const a=S.aj;const r=document.documentElement;
@@ -330,7 +394,7 @@ function fimAbertura(){const old=S.perfil||{};const versao=versaoPorIdade(+AB.id
  S.perfil={...old,nome:AB.nome,idade:+AB.idade,versao,camada:CAMS[AB.cam??0],pontos:AB.pts.reduce((a,b)=>a+b,0)};
  if(versao=='infantil')delete S.perfil.genero;
  salvarPerfil();S.abertura=true;lsSet('sds-abertura',true);AB=null;$('#onb').classList.remove('on');renderTudo();ir('hoje')}
-function renderTudo(){renderTabs();renderHoje();renderMente();renderCorpo();renderPraticas();renderDiarioTopo();renderForm();renderDiario();renderConstancia()}
+function renderTudo(){renderTabs();renderHoje();renderMente();renderKidPraticas();renderCorpo();renderPraticas();renderDiarioTopo();renderForm();renderDiario();renderConstancia()}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
@@ -339,7 +403,7 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  if(d.tab)ir(d.tab);
  else if(d.go)ir(d.go);
  else if(b.id=='share-verse'){share(textoHoje);marcarDia()}
- else if(b.id=='speak-verse'){speak(falaHoje,b);marcarDia()}
+ else if(b.id=='speak-verse'){speak(falaHoje,b);marcarDia();ganhar(2,'ouvir:'+hoje())}
  else if(d.sharec!=null){const x=C[+d.sharec];share(`“${x.v}”\n(${x.r})\n\n${x.l}\n\n${x.p}${ASSIN}`)}
  else if(b.id=='q-start'){quizStart();$('#quiz').scrollIntoView({block:'start'})}
  else if(d.opt!=null){const a=Q.ops[Q.i][+d.opt][1];Q.sc[a]=(Q.sc[a]||0)+1;Q.hist.push(a);Q.i++;if(Q.i==QS.length)quizResult();else renderQuiz();$('#quiz').scrollIntoView({block:'start'})}
@@ -347,7 +411,7 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(b.id=='q-quit'){Q=null;renderQuiz()}
  else if(b.id=='share-map'){const A=AREAS[S.mapa.a];share(`Fiz o teste "Descubra onde você está no Mapa" e deu: ${A.t}.\n\n${A.d}\n\n“${A.v}” (${A.r})${ASSIN}`)}
  else if(b.id=='step-save'){const A=AREAS[S.mapa.a];const a=$('#step').value.trim();const campos=[{q:'Resultado do teste',a:A.t+' ('+A.n+')'}];if(a)campos.push({q:'O passo que vou dar',a});addEntry('Meu lugar no Mapa',campos);$('#step').value=''}
- else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());b.textContent=KID()?'Combinado feito!':'Dia começado com propósito';b.disabled=true;marcarDia();toast(KID()?'Muito bem! Deus está com você hoje.':'Bom dia. Que seja um dia com sentido.')}
+ else if(b.id=='orient'){lsSet('sds-orient',new Date().toDateString());ganhar(2,'orient:'+hoje());b.textContent=KID()?'Combinado feito!':'Dia começado com propósito';b.disabled=true;marcarDia();toast(KID()?'Muito bem! Deus está com você hoje.':'Bom dia. Que seja um dia com sentido.')}
  else if(b.id=='speak-cap'&&cap){speak(`${LIVRO[cap.b].nome}, capítulo ${cap.c}. `+cap.vs.join(' '),b)}
  else if(b.id=='sel-share'&&cap){const {v,r}=selRef();share(`“${v.map(n=>cap.vs[n-1]).join(' ')}”\n(${r})${ASSIN}`)}
  else if(b.id=='sel-speak'&&cap){const {v,r}=selRef();speak(`${r}. `+v.map(n=>cap.vs[n-1]).join(' '),null)}
@@ -356,9 +420,16 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(d.pdia){const [id,i]=d.pdia.split(':');const l=S.planos[id].lidos;const k=+i;const ix=l.indexOf(k);if(ix>=0)l.splice(ix,1);else{l.push(k);marcarDia()}lsSet('sds-planos',S.planos);
   const p=SDS.PLANOS.find(x=>x.id==id);if(planoFeito(p))toast('Plano concluído! Que palavra ficou com você?');renderPlano(id)}
  else if(d.pshare){const [id,i]=d.pshare.split(':');const p=SDS.PLANOS.find(x=>x.id==id),dd=p.dias[+i];refText(dd[0]).then(t=>share(`“${t}”\n(${refLabel(dd[0])})\n\n${dd[2]}${ASSIN}`))}
- else if(d.study!=null){const i=d.study,kid=KID(),pr=kid?S.progk:S.prog;pr[i]=!pr[i];lsSet(kid?'sds-progk':'sds-prog',pr);if(pr[i])marcarDia();renderMente();if((kid?SDS.INFANTIL.conceitos:PENS).every((x,k)=>pr[k]))$('#cycle').scrollIntoView({block:'start'})}
+ else if(d.study!=null){const i=d.study,kid=KID(),pr=kid?S.progk:S.prog;pr[i]=!pr[i];lsSet(kid?'sds-progk':'sds-prog',pr);if(pr[i]){marcarDia();ganhar(5,`cx${S.ciclos}:${i}`)}renderMente();if((kid?SDS.INFANTIL.conceitos:PENS).every((x,k)=>pr[k]))$('#cycle').scrollIntoView({block:'start'})}
  else if(d.speakk!=null){const x=SDS.INFANTIL.conceitos[+d.speakk];speak(`${x.sab} Desafio: ${x.des}`,b)}
- else if(d.humor!=null){S.humor={d:hoje(),i:+d.humor};lsSet('sds-humor',S.humor);marcarDia();renderHumor()}
+ else if(d.humor!=null){S.humor={d:hoje(),i:+d.humor};lsSet('sds-humor',S.humor);marcarDia();renderHumor();ganhar(1,'humor:'+hoje())}
+ else if(d.aba){saberAba=d.aba;renderSaber()}
+ else if(d.lido){const [t,i]=d.lido.split(':');const k=t=='dic'?I.dicionario[+i][0]:i;S.lidos[t][k]=1;lsSet('sds-lidos',S.lidos);marcarDia();renderSaber();ganhar(t=='dic'?2:3,`${t}:${k}`)}
+ else if(d.falar){const [t,i]=d.falar.split(':');speak(textoKid(t,+i),b)}
+ else if(d.jcomecar){S.jor[d.jcomecar]={inicio:hoje(),feitos:[]};lsSet('sds-jor',S.jor);renderKidPraticas()}
+ else if(d.jfiz){const J=I.jornadas.find(x=>x.id==d.jfiz),f=S.jor[J.id].feitos;if(!f.includes(hoje())){f.push(hoje());lsSet('sds-jor',S.jor);marcarDia();renderKidPraticas();ganhar(10,`jor:${J.id}:${f.length}`);if(f.length>=J.dias)ganhar(50,`jorfim:${J.id}`)}}
+ else if(d.jfalar){const J=I.jornadas.find(x=>x.id==d.jfalar);const dd=diaJornada(J,jorFeitos(J.id).length);speak(`${dd.t}. ${dd.x}`,b)}
+ else if(b.id=='celebra-ok'){$('#celebra').classList.remove('on');if(celebrar.fila&&celebrar.fila.length)setTimeout(()=>celebrar(celebrar.fila),250)}
  else if(b.id=='subir-camada'){const c=Math.min(2,CAMI()+1);S.perfil.camada=CAMS[c];salvarPerfil();S.ciclos++;lsSet('sds-ciclos',S.ciclos);if(KID()){S.progk={};lsSet('sds-progk',S.progk)}else{S.prog={};lsSet('sds-prog',S.prog)}renderTudo();toast(`Bem-vindo à camada ${nomeCam(c)}!`)}
  else if(d.speakp!=null){const x=PENS[+d.speakp];speak(`${x.w}. ${x.i} ${x.b}`,b)}
  else if(b.id=='cycle-new'){S.ciclos++;lsSet('sds-ciclos',S.ciclos);if(KID()){S.progk={};lsSet('sds-progk',S.progk)}else{S.prog={};lsSet('sds-prog',S.prog)}renderMente();toast('Novo ciclo começou')}
@@ -391,9 +462,11 @@ document.addEventListener('click',e=>{const vs=e.target.closest('.vs');
  else if(b.id=='onb-lemb'){S.aj.hora=$('#onb-hora').value||'07:30';salvarAj();fimAbertura();ligarLembrete()}
 });
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='busca'){}
  if(t.id=='lemb-hora'&&t.value){S.aj.hora=t.value;salvarAj();if(S.aj.lembrete)ligarLembrete()}
  if(t.id=='aj-nome'){S.perfil={...(S.perfil||{}),nome:t.value.trim().slice(0,40)};salvarPerfil();renderHoje()}
  if(t.id=='aj-idade'){const v=parseInt(t.value,10);if(v>=6&&v<=120){const nova=versaoPorIdade(v),mudou=nova!=VER();S.perfil={...(S.perfil||{}),idade:v,versao:nova};salvarPerfil();renderTudo();renderAjustes();if(mudou)toast(`Versão ${SDS.VERSOES[nova].nome}`)}else toast('Idade entre 6 e 120')}});
+document.addEventListener('input',e=>{if(e.target.id=='busca'){busca=e.target.value;const pos=e.target.selectionStart;renderSaber();const n=$('#busca');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&AB&&(e.target.id=='ab-nome'||e.target.id=='ab-idade')){e.preventDefault();abAvancar()}});
 $('#exf').addEventListener('submit',e=>e.preventDefault());
 $('#ex').addEventListener('change',renderForm);

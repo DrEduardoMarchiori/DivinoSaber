@@ -141,3 +141,19 @@ input[type=time]{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg
 .speak{display:inline-flex;align-items:center;gap:6px}.speak svg{width:18px;height:18px}
 .err{background:var(--soft);border-radius:12px;padding:14px;margin-top:12px;font-size:15px}
 .week{grid-template-rows:64px}
+
+/* v0.5: pontos, medalhas, saber infantil, jornadas */
+.meds{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:10px}
+.med{text-align:center;padding:12px 6px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.med svg{width:56px;height:56px}.med h4{margin:6px 0 2px;font-size:13px;line-height:1.25}.med p{margin:0;font-size:11px;color:var(--mute);line-height:1.3}
+.med.off{opacity:.45}.med.off svg{filter:grayscale(1)}
+.celebra{position:fixed;inset:0;z-index:30;background:rgba(12,14,26,.6);display:none;place-items:center;padding:24px}
+.celebra.on{display:grid}
+.celebra .in{background:var(--card);border-radius:22px;padding:28px 22px;max-width:340px;width:100%;text-align:center;animation:pop .35s ease-out}
+.celebra svg{width:110px;height:110px}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.celebra .in{animation:none}}
+.pts{font:600 13px Inter,sans-serif;color:var(--lapis-ink);background:var(--soft);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.busca{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;margin-top:10px}
+.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.five button{font-size:12px;padding:0 2px}
+.jday{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}

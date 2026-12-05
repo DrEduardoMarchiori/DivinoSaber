@@ -96,9 +96,36 @@ with sync_playwright() as p:
     ok('Para conversar' in pg.inner_text('#hoje-c'), 'infantil tem a pergunta para a família')
     ok('Você sabia' in pg.inner_text('#hoje-c'), 'infantil acólito vê a curiosidade')
     pg.click('[data-humor="3"]'); ok('Disque 100' in pg.inner_text('#humor'), 'medo mostra ajuda')
+    ok(pg.is_visible('#celebra'), 'medalha Primeiro passo comemorada')
+    pg.click('#celebra-ok'); ok('1 ponto' in pg.inner_text('#streak-chip'), 'pontos no cabeçalho')
+    # Saber: dicionário, busca e seções
+    pg.click('[data-tab=mente]'); ok(pg.locator('[data-aba]').count() == 5, 'cinco seções no Saber')
+    pg.fill('#busca', 'amém'); ok(pg.locator('#thinkers details').count() == 1, 'busca no dicionário')
+    pg.click('#thinkers summary'); pg.click('[data-lido^="dic:"]')
+    ok('3 pts' in pg.inner_text('#streak-chip'), 'palavra aprendida soma pontos')
+    for aba in ['crer', 'rito', 'festa', 'codex']:
+        pg.click(f'[data-aba={aba}]'); ok(pg.locator('#thinkers details').count() >= 7, f'seção {aba} tem conteúdo')
+    # Práticas: jornada longa
+    pg.click('[data-tab=corpo]'); ok(pg.locator('[data-jcomecar]').count() == 5, 'cinco jornadas')
+    pg.click('[data-jcomecar=silencio]'); ok('Dia 1 de 21' in pg.inner_text('#kidpraticas'), 'jornada começou')
+    pg.click('[data-jfiz=silencio]'); ok('Volte amanhã' in pg.inner_text('#kidpraticas'), 'um dia por vez')
+    if pg.is_visible('#celebra'): pg.click('#celebra-ok')
+    ok('O que são as práticas' in pg.inner_text('#kidpraticas'), 'introdução às práticas')
+    # fazer uma jornada inteira simulando dias anteriores
+    pg.evaluate("localStorage.setItem('sds-jor', JSON.stringify({servico:{feitos:Array.from({length:13},(_, i)=>'2020-01-'+String(i+1).padStart(2,'0'))}}))")
+    pg.reload(); pg.wait_for_timeout(600); pg.click('[data-tab=corpo]'); pg.click('[data-jfiz=servico]'); pg.wait_for_timeout(200)
+    vistos = []
+    for _ in range(5):
+        if not pg.is_visible('#celebra'): break
+        vistos.append(pg.inner_text('#celebra')); pg.click('#celebra-ok'); pg.wait_for_timeout(400)
+    ok(any('Coração que serve' in v for v in vistos), 'medalha ao completar a jornada')
+    pg.goto(U + '#medalhas'); pg.wait_for_timeout(300); ok(pg.locator('.med').count() == 18, '18 medalhas na vitrine')
+    ok(pg.locator('.med:not(.off)').count() >= 2, 'medalhas ganhas aparecem')
+    pg.screenshot(path='test-shots/infantil-medalhas.png', full_page=True)
+    pg.goto(U + '#hoje'); pg.wait_for_timeout(300)
     pg.screenshot(path='test-shots/infantil-hoje.png', full_page=True)
     ok(pg.inner_text('[data-tab=mente]').strip().endswith('Saber'), 'aba Saber')
-    pg.click('[data-tab=mente]'); ok(pg.locator('[data-study]').count() == 12, '12 curiosidades')
+    pg.click('[data-tab=mente]'); pg.click('[data-aba=codex]'); ok(pg.locator('[data-study]').count() == 12, '12 curiosidades')
     pg.click('[data-tab=corpo]'); ok('Corpo de criança' in pg.inner_text('#perfil'), 'jornada infantil')
     ok('Disque 100' in pg.inner_text('#safety'), 'ajuda para crianças no Corpo')
     pg.click('[data-tab=diario]'); ok('Meu caderno' in pg.inner_text('#diario-t'), 'caderno infantil')

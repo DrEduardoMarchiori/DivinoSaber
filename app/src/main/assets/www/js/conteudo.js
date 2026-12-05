@@ -309,3 +309,160 @@ SDS.INFANTIL = {
  /* Histórias da Bíblia para ler com um adulto: [título, capítulo] */
  historias:[['A criação do mundo','GEN 1'],['A arca de Noé','GEN 7'],['José e seus irmãos','GEN 37'],['O bebê Moisés no rio','EXO 2'],['O mar que se abriu','EXO 14'],['Davi e Golias','1SA 17'],['Daniel e os leões','DAN 6'],['Jonas e o grande peixe','JON 1'],['O nascimento de Jesus','LUK 2'],['Jesus acalma a tempestade','MRK 4'],['O bom samaritano','LUK 10'],['Zaqueu sobe na árvore','LUK 19']]
 };
+
+/* ============================================================
+   VERSÃO INFANTIL: SABER (dicionário, crenças, ritos, festas),
+   PRÁTICAS (jornadas longas) e PONTOS E MEDALHAS
+   Textos em rascunho para revisão da SDS.
+   ============================================================ */
+
+/* Dicionário da fé: [palavra, explicação] */
+SDS.INFANTIL.dicionario = [
+ ['Aleluia','Palavra hebraica que quer dizer "louvem a Deus!". É um grito de alegria.'],
+ ['Altar','Mesa especial onde se fazem orações e ofertas a Deus. Nas igrejas, costuma ficar na frente, num lugar de destaque.'],
+ ['Amém','Quer dizer "assim seja" ou "é verdade". A gente fala no fim da oração para concordar de coração.'],
+ ['Anjo','Mensageiro de Deus. Na Bíblia, os anjos levam recados, como o anjo Gabriel, que falou com Maria.'],
+ ['Apóstolo','Quer dizer "enviado". Eram os amigos de Jesus que ele mandou contar a boa notícia para o mundo.'],
+ ['Arca','Na Bíblia há duas arcas famosas: o barco gigante de Noé e a caixa sagrada onde ficavam as tábuas dos Dez Mandamentos.'],
+ ['Batismo','Rito com água que mostra que a pessoa faz parte da família de Deus. Jesus foi batizado no rio Jordão.'],
+ ['Bênção','Uma palavra boa que pede o cuidado de Deus para alguém. Abençoar é desejar o bem em nome de Deus.'],
+ ['Bíblia','Quer dizer "livros". É uma biblioteca inteira: 66 livros nas Bíblias evangélicas e 73 nas católicas, escritos ao longo de muitos séculos.'],
+ ['Codex','O mapa de ideias da Sociedade do Divino Saber, com 12 conceitos, do Zero aos Números.'],
+ ['Compaixão','Sentir a dor do outro e querer ajudar. Jesus sentia compaixão das pessoas tristes e doentes.'],
+ ['Comunhão','Estar unido: com Deus e com os irmãos. Também é outro nome da Santa Ceia.'],
+ ['Discípulo','Aluno que segue um mestre. Os discípulos de Jesus aprendiam andando com ele todos os dias.'],
+ ['Disciplina','Vem da mesma palavra que discípulo. É treinar um pouquinho todo dia para ficar mais forte por dentro e por fora.'],
+ ['Evangelho','Quer dizer "boa notícia". São os quatro livros que contam a vida de Jesus: Mateus, Marcos, Lucas e João.'],
+ ['Fé','Confiar em Deus mesmo sem ver, como a gente confia que o sol vai nascer amanhã.'],
+ ['Graça','Um presente de Deus que a gente não precisa merecer. É amor de graça!'],
+ ['Hosana','Quer dizer "salva, por favor!". O povo gritou "Hosana!" quando Jesus entrou em Jerusalém.'],
+ ['Igreja','Não é só o prédio: é o povo que segue Jesus, reunido para orar, aprender e ajudar.'],
+ ['Jejum','Ficar um tempo sem alguma coisa para lembrar de Deus. Crianças fazem jejuns pequenos, como ficar sem tela, sempre com a ajuda dos pais.'],
+ ['Louvor','Cantar e falar coisas boas sobre Deus.'],
+ ['Meditação','Ficar em silêncio, prestando atenção na respiração ou numa palavra de Deus, para acalmar o coração.'],
+ ['Messias','Quer dizer "ungido", o escolhido de Deus. Em grego, a mesma palavra é "Cristo".'],
+ ['Milagre','Algo maravilhoso que Deus faz e que a gente não consegue explicar, como Jesus acalmando a tempestade.'],
+ ['Oração','Conversar com Deus. Pode ser em voz alta, baixinho ou só no pensamento.'],
+ ['Parábola','Historinha que Jesus contava para ensinar uma verdade, como a do bom samaritano.'],
+ ['Pecado','Quando a gente escolhe o mal ou se afasta do amor de Deus. A boa notícia é que existe perdão.'],
+ ['Perdão','Deixar de cobrar o mal que alguém fez. Deus perdoa a gente, e a gente aprende a perdoar.'],
+ ['Profeta','Pessoa que fala em nome de Deus, como Isaías, Jeremias e Jonas.'],
+ ['Ressurreição','Voltar à vida. A Bíblia conta que Jesus ressuscitou no terceiro dia.'],
+ ['Rito','Um jeito especial e combinado de celebrar algo importante, como o batismo ou a Santa Ceia.'],
+ ['Salmo','Música-oração. O livro dos Salmos tem 150, e muitos foram escritos pelo rei Davi.'],
+ ['Shalom','Palavra hebraica que quer dizer paz completa: paz com Deus, com os outros e com a gente mesmo.'],
+ ['Templo','Casa de oração. Em Jerusalém havia um templo famoso. A Bíblia diz que o nosso corpo também é templo de Deus.'],
+ ['Trindade','Deus é um só, em três pessoas: Pai, Filho e Espírito Santo. É um mistério tão grande que até os adultos continuam aprendendo sobre ele.'],
+ ['Versículo','Um pedacinho numerado da Bíblia. "João 3:16" quer dizer: livro de João, capítulo 3, versículo 16.']
+];
+
+/* O que cremos: [título, explicação, versículo, referência] */
+SDS.INFANTIL.cremos = [
+ ['Deus criou tudo','Tudo o que existe, das estrelas às formigas, foi criado por Deus com carinho.','No princípio criou Deus os céus e a terra.','Gênesis 1:1'],
+ ['Deus é amor','Deus não só ama: Ele é o próprio amor. Por isso, quem ama está perto de Deus.','Deus é amor.','1 João 4:8'],
+ ['Um só Deus em três pessoas','Pai, Filho e Espírito Santo: um só Deus. É a Trindade, um mistério bonito.','Batizando-os em nome do Pai, do Filho, e do Espírito Santo.','Mateus 28:19'],
+ ['Jesus é o Filho de Deus','Deus amou tanto o mundo que mandou Jesus para viver entre nós e nos mostrar o caminho.','Porque Deus amou ao mundo de tal maneira, que deu o seu Filho unigênito.','João 3:16'],
+ ['Jesus venceu a morte','Jesus morreu na cruz, mas no terceiro dia ressuscitou. Por isso a Páscoa é a festa da vida.','Ele não está aqui, mas já ressuscitou.','Lucas 24:6'],
+ ['O Espírito Santo está conosco','Jesus prometeu que o Espírito Santo ficaria sempre perto da gente, consolando e ensinando.','Ele vos dará outro Consolador, para que fique sempre convosco.','João 14:16'],
+ ['Cada pessoa tem valor','Todo ser humano foi feito à imagem de Deus. Por isso ninguém vale menos que ninguém.','E criou Deus o ser humano à sua imagem.','Gênesis 1:27'],
+ ['Amar a Deus e ao próximo','Jesus ensinou que o mandamento mais importante é amar a Deus e amar os outros como a gente mesmo.','Amarás o teu próximo como a ti mesmo.','Mateus 22:39'],
+ ['Deus perdoa','Quando erramos e pedimos perdão, Deus perdoa. E nos ensina a perdoar também.','Perdoando-vos uns aos outros, como também Deus vos perdoou em Cristo.','Efésios 4:32'],
+ ['A Palavra ilumina o caminho','A Bíblia é como uma lanterna que ajuda a gente a enxergar o caminho certo.','Tua palavra é lâmpada para meus pés e luz para meu caminho.','Salmo 119:105']
+];
+
+/* Ritos: [nome, o que é, como acontece, versículo, referência] */
+SDS.INFANTIL.ritos = [
+ ['Batismo','Mostra que a pessoa faz parte da família de Deus.','Com água: algumas igrejas jogam um pouquinho de água na cabeça, outras mergulham a pessoa. A água lembra limpeza e vida nova.','E tendo Jesus sido batizado, subiu logo da água.','Mateus 3:16'],
+ ['Santa Ceia','Lembra a última refeição de Jesus com os amigos. Também se chama Eucaristia ou Comunhão.','Os irmãos partilham pão e vinho (ou suco de uva), lembrando o amor de Jesus.','Fazei isto em memória de mim.','Lucas 22:19'],
+ ['Pai Nosso','A oração que o próprio Jesus ensinou. É rezada no mundo inteiro, em todas as línguas.','Pode ser rezada sozinho ou junto, em casa, na igreja ou antes de dormir.','Pai nosso, que estás nos céus, santificado seja o teu nome.','Mateus 6:9'],
+ ['Bênção das crianças','Os pais e a comunidade pedem a Deus que cuide da criança.','Alguém coloca a mão sobre a cabeça da criança e faz uma oração.','Então, tomando-as entre seus braços, e pondo as mãos sobre elas, ele as abençoou.','Marcos 10:16'],
+ ['Culto ou missa','O encontro da comunidade para louvar, orar e ouvir a Palavra.','Tem música, leitura da Bíblia, oração e, às vezes, a Santa Ceia.','Não abandonando a nossa reunião.','Hebreus 10:25'],
+ ['Casamento','Duas pessoas prometem diante de Deus cuidar uma da outra por toda a vida.','Os noivos fazem promessas, trocam alianças e recebem uma bênção.','E serão uma só carne.','Gênesis 2:24'],
+ ['Despedida','Quando alguém morre, a comunidade se reúne para agradecer pela vida da pessoa e consolar a família.','Há orações, músicas e lembranças. Pode chorar: Jesus também chorou.','Eu sou a ressurreição, e a vida.','João 11:25']
+];
+
+/* Festas e tradições: [nome, quando, o que se celebra, versículo, referência] */
+SDS.INFANTIL.festas = [
+ ['Advento','As quatro semanas antes do Natal','Tempo de esperar e preparar o coração para o nascimento de Jesus. Muitas famílias acendem uma vela por semana.','Porque um menino nos nasceu, um filho nos foi dado.','Isaías 9:6'],
+ ['Natal','25 de dezembro','O nascimento de Jesus em Belém, numa manjedoura. É a festa de Deus que veio morar com a gente.','Hoje na cidade de Davi vos nasceu o Salvador.','Lucas 2:11'],
+ ['Dia de Reis','6 de janeiro','A visita dos magos que seguiram uma estrela e levaram ouro, incenso e mirra ao menino Jesus.','Ofereceram-lhe presentes: ouro, incenso, e mirra.','Mateus 2:11'],
+ ['Quaresma','Os 40 dias antes da Páscoa','Tempo de silêncio, oração e pequenos jejuns, lembrando os 40 dias de Jesus no deserto.','E depois de jejuar quarenta dias e quarenta noites, teve fome.','Mateus 4:2'],
+ ['Domingo de Ramos','O domingo antes da Páscoa','Jesus entra em Jerusalém montado num jumentinho, e o povo o recebe com ramos e gritos de Hosana!','Hosana ao Filho de Davi!','Mateus 21:9'],
+ ['Páscoa','Entre março e abril','A festa mais importante: Jesus ressuscitou! É a vitória da vida sobre a morte.','Ele não está aqui, mas já ressuscitou.','Lucas 24:6'],
+ ['Pentecostes','50 dias depois da Páscoa','O Espírito Santo desceu sobre os discípulos, e eles começaram a falar em muitas línguas. É o aniversário da Igreja.','E eles foram todos cheios do Espírito Santo.','Atos 2:4'],
+ ['Shabat','Toda semana','O dia de descanso, herança do povo judeu: parar o trabalho para descansar, estar com a família e lembrar de Deus.','Tu te lembrarás do dia do repouso, para santificá-lo.','Êxodo 20:8'],
+ ['Pessach','Na primavera de Israel, perto da Páscoa','A Páscoa judaica lembra a libertação do povo de Israel no Egito. Jesus celebrava essa festa.','E hoje vos será em memória, e tereis de celebrá-lo.','Êxodo 12:14'],
+ ['Hanucá','No inverno de Israel, perto do Natal','A festa das luzes, que lembra a reconsagração do Templo. Jesus estava no Templo nessa festa.','E era a festa da renovação do Templo em Jerusalém.','João 10:22']
+];
+
+/* Introdução às práticas: [nome, o que é, por que faz bem, versículo] */
+SDS.INFANTIL.praticas = [
+ ['Oração','Conversar com Deus, com palavras simples, como quem conversa com alguém que ama a gente.','Acalma o coração e ajuda a lembrar que nunca estamos sozinhos.','Ora a teu Pai, que está em segredo. Mateus 6:6'],
+ ['Meditação','Ficar quietinho, prestando atenção na respiração ou numa palavra de Deus.','Ajuda a acalmar a raiva e o medo e a prestar atenção nas coisas boas.','Ficai quietos, e sabei que eu sou Deus. Salmo 46:10'],
+ ['Disciplina','Fazer um pouquinho todo dia, mesmo sem vontade: arrumar a cama, guardar os brinquedos, estudar.','Como um treino: cada dia deixa a gente mais forte por dentro.','Todo aquele que luta, tenha domínio próprio sobre tudo. 1 Coríntios 9:25'],
+ ['Gratidão','Perceber as coisas boas e dizer obrigado a Deus e às pessoas.','Deixa o coração mais feliz e as pessoas em volta também.','Agradecei em tudo. 1 Tessalonicenses 5:18'],
+ ['Serviço','Ajudar os outros sem esperar nada em troca.','Jesus ensinou que quem serve é grande no Reino de Deus.','Não veio o Filho do homem para ser servido, mas para servir. Marcos 10:45']
+];
+
+/* Jornadas longas de práticas curtas.
+   p: as práticas, que se repetem em níveis; {m} vira os minutos daquele nível.
+   m: minutos por semana (a jornada fica um pouco mais longa a cada semana). */
+SDS.INFANTIL.jornadas = [
+ {id:'oracao',nome:'Jornada da Oração',dias:21,ico:7,desc:'21 dias conversando com Deus, um pouquinho mais a cada semana.',m:[1,2,3],p:[
+  ['Pai Nosso devagar','Reze o Pai Nosso bem devagar, pensando em cada frase. Depois fique {m} minuto(s) em silêncio.'],
+  ['Três obrigados','Agradeça a Deus por três coisas de hoje. Depois converse com Ele por {m} minuto(s).'],
+  ['Oração dos cinco dedos','Polegar: ore por quem está perto. Indicador: por quem te ensina. Médio: por quem cuida do país. Anelar: por quem está doente. Mindinho: por você. Leve {m} minuto(s).'],
+  ['Oração antes de comer','Antes de uma refeição, agradeça pela comida e por quem a preparou.'],
+  ['Oração por alguém','Escolha uma pessoa e ore por ela durante {m} minuto(s). Se puder, conte para ela!'],
+  ['Pedir perdão','Lembre de algo que você fez de errado, peça perdão a Deus e, se precisar, à pessoa.'],
+  ['Ouvir depois de falar','Ore e depois fique {m} minuto(s) em silêncio, só ouvindo. Deus também fala no silêncio.']]},
+ {id:'silencio',nome:'Jornada do Silêncio',dias:21,ico:2,desc:'21 dias aprendendo a meditar, começando com 1 minuto.',m:[1,2,3],p:[
+  ['Respiração do balão','Encha a barriga de ar contando até 4 e solte devagar contando até 6. Faça por {m} minuto(s).'],
+  ['Contar respirações','Feche os olhos e conte 10 respirações. Se perder a conta, comece de novo, sem pressa. Por {m} minuto(s).'],
+  ['Escutar os sons','Fique {m} minuto(s) de olhos fechados ouvindo todos os sons em volta.'],
+  ['Viagem pelo corpo','Preste atenção nos pés, nas pernas, na barriga, nos braços e na cabeça, relaxando cada parte. Leve {m} minuto(s).'],
+  ['Uma palavra só','Repita bem baixinho uma palavra, como "paz" ou "amém", junto com a respiração, por {m} minuto(s).'],
+  ['Olhar com calma','Olhe uma planta, uma nuvem ou uma pedra por {m} minuto(s), percebendo cada detalhe.'],
+  ['O bom pastor','Ouça o Salmo 23 (peça para alguém ler) e imagine um campo verde e tranquilo por {m} minuto(s).']]},
+ {id:'disciplina',nome:'Jornada da Disciplina',dias:30,ico:4,desc:'30 dias treinando pequenas tarefas, como um discípulo.',m:[1,1,2,2,3],p:[
+  ['Cama arrumada','Arrume a sua cama assim que acordar, sem ninguém pedir.'],
+  ['Brinquedos no lugar','Guarde tudo o que você usou hoje no lugar certo.'],
+  ['Dentes brilhando','Escove os dentes depois das refeições sem ninguém precisar lembrar.'],
+  ['Tela na hora certa','Desligue a tela no horário combinado com a sua família, sem reclamar.'],
+  ['Leitura do dia','Leia ou ouça uma história por {m5} minutos.'],
+  ['Mãos que ajudam','Ajude numa tarefa da casa: pôr a mesa, regar uma planta, dobrar roupa.'],
+  ['Promessa cumprida','Prometa uma coisa pequena hoje e cumpra.']]},
+ {id:'servico',nome:'Jornada da Gratidão e do Serviço',dias:14,ico:8,desc:'14 dias de boas ações e de obrigados.',m:[1,2],p:[
+  ['Boa ação secreta','Faça algo bom para alguém sem contar para ninguém.'],
+  ['Elogio sincero','Diga a alguém uma coisa boa e verdadeira sobre ele.'],
+  ['Dividir','Divida um lanche, um brinquedo ou o seu tempo com alguém.'],
+  ['Ligar para quem está longe','Mande um recado ou ligue para um avô, uma avó ou um amigo.'],
+  ['Cuidar da criação','Cuide de uma planta ou de um animal, ou recolha um lixo do chão.'],
+  ['Obrigado em voz alta','Agradeça a {m} pessoa(s) hoje, olhando nos olhos.'],
+  ['Ajudar sem pedir','Perceba algo que precisa ser feito e faça antes de alguém pedir.']]},
+ {id:'peregrino',nome:'Grande Jornada do Peregrino',dias:40,ico:5,desc:'40 dias, como os 40 dias de Jesus no deserto, misturando todas as práticas.',m:[1,1,2,2,3,3],p:null}
+];
+
+/* Pontos e níveis (os níveis lembram os Frutos do Espírito: da semente à árvore com frutos) */
+SDS.INFANTIL.niveis = [[0,'Semente'],[50,'Broto'],[150,'Plantinha'],[300,'Árvore'],[600,'Árvore florida'],[1000,'Árvore com frutos']];
+/* Medalhas: [id, nome, como ganhar] */
+SDS.INFANTIL.medalhas = [
+ ['primeiro','Primeiro passo','Ganhe os seus primeiros pontos'],
+ ['dias7','Uma semana com Deus','7 dias seguidos usando o app'],
+ ['dias21','Hábito de luz','21 dias seguidos'],
+ ['dias40','40 dias no caminho','40 dias seguidos'],
+ ['ouvir7','Bons ouvidos','Ouça a palavra do dia em 7 dias diferentes'],
+ ['coracao7','Coração sincero','Conte como você está em 7 dias diferentes'],
+ ['caderno5','Pequeno escritor','Escreva 5 vezes no caderno'],
+ ['palavras10','Explorador de palavras','Aprenda 10 palavras do dicionário'],
+ ['palavras','Dicionário completo','Aprenda todas as palavras do dicionário'],
+ ['cremos','Firme na fé','Leia tudo de "O que cremos"'],
+ ['ritos','Conhecedor dos ritos','Leia todos os ritos'],
+ ['festas','Guardião das festas','Leia todas as festas e tradições'],
+ ['codex','Pequeno sábio do Codex','Aprenda as 12 curiosidades'],
+ ['oracao','Pequeno orante','Complete a Jornada da Oração'],
+ ['silencio','Mestre do silêncio','Complete a Jornada do Silêncio'],
+ ['disciplina','Discípulo firme','Complete a Jornada da Disciplina'],
+ ['servico','Coração que serve','Complete a Jornada da Gratidão e do Serviço'],
+ ['peregrino','Peregrino','Complete a Grande Jornada de 40 dias']
+];

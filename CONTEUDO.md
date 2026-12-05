@@ -36,6 +36,17 @@ Nome do plano e, para cada dia: passagem, título do dia e uma pergunta. Hoje ex
 
 Três parágrafos curtos: quem é a SDS, no que acredita e para que serve o app. Ele aparece na tela de boas-vindas e em Ajustes.
 
+## 5. Versão infantil
+
+Tudo fica em `SDS.INFANTIL`, no mesmo arquivo:
+
+- **Dicionário da fé:** palavra e explicação em uma ou duas frases.
+- **O que cremos, Ritos, Festas:** título, explicação simples e um versículo.
+- **Jornadas de práticas:** nome, número de dias e sete práticas curtas, que se repetem subindo de nível a cada semana.
+- **Medalhas e níveis:** nome e como ganhar.
+
+Os textos atuais são rascunho para revisão. Envie no mesmo formato o que quiser trocar ou acrescentar, principalmente "O que cremos", para refletir a teologia da SDS.
+
 ## Créditos que precisam continuar no app
 
 - Bíblia Livre (BLIVRE), © 2018 Diego Santos, Mario Sérgio e Marco Teles, licença Creative Commons Atribuição. A menção é obrigatória e já aparece no leitor e em Ajustes.
