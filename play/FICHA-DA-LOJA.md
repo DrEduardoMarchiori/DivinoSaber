@@ -69,7 +69,7 @@ Este app é um apoio para a sua caminhada e não substitui acompanhamento médic
 
 **Categoria:** Estilo de vida
 **Tags sugeridas:** Religião, Bem-estar, Meditação
-**E-mail de contato:** (o seu e-mail da SDS)
+**E-mail de contato:** contato@eduardomarchiori.com
 **Política de privacidade:** `https://dreduardomarchiori.github.io/DivinoSaber/privacidade.html`
 
 ## 2. Imagens (pasta `imagens/`)
