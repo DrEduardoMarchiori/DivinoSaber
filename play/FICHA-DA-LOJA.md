@@ -2,6 +2,16 @@
 
 Tudo o que o Play Console pede, pronto para copiar e colar. As imagens estão na pasta `imagens/`.
 
+## 0. Ordem dos passos
+
+1. **GitHub, uma vez só:** criar os dois segredos da chave (veja LEIA-ME-CHAVE.txt) e ligar a página da política de privacidade em Settings > Pages (branch `main`, pasta `/docs`).
+2. **Conta no Play Console:** play.google.com/console, taxa única de US$ 25, verificação de identidade. Conta pessoal ou de organização (a de organização exige CNPJ e número D-U-N-S, e dispensa o teste de 14 dias).
+3. **Criar o app:** nome "Divino Saber", idioma padrão Português (Brasil), tipo App, gratuito.
+4. **Preencher "Conteúdo do app"** com as respostas da seção 3 deste arquivo.
+5. **Ficha da loja:** textos da seção 1 e imagens da seção 2.
+6. **Teste fechado:** enviar o arquivo `.aab` (seção 4), adicionar os testadores e esperar os 14 dias (seção 5).
+7. **Pedir acesso à produção** e publicar.
+
 ## 1. Detalhes do app
 
 **Nome do app** (até 30 caracteres)
@@ -16,40 +26,43 @@ Fé, filosofia e cuidado com o corpo. Um passo por dia, com a Bíblia na mão.
 
 **Descrição completa** (até 4000 caracteres)
 ```
-Divino Saber é o app da Sociedade do Divino Saber (SDS). Ele une a Bíblia, grandes pensadores e matemáticos e o cuidado com o corpo, em linguagem simples, para o dia a dia de quem quer crescer por inteiro: mente, corpo e espírito.
+Divino Saber é o app da Sociedade do Divino Saber (SDS): fé, filosofia, ciência e cuidado com o corpo num só caminho, em linguagem do dia a dia e com respeito a todas as tradições.
 
-UM CAMINHO PARA CADA IDADE E CADA MOMENTO
-Na abertura, um questionário rápido escolhe a sua versão (infantil, jovem ou adulto) e a sua camada de profundidade: Neófito, para quem está começando; Acólito, para quem já caminha; Sábio, para quem quer as conexões com filosofia, matemática e teologia e as fontes para estudar.
+UM CAMINHO PARA CADA PESSOA
+Na abertura, um questionário rápido pergunta o seu nome, a sua idade, a tradição que você segue (ou se está buscando) e o quanto você já conhece de espiritualidade e filosofia. O app escolhe a versão (infantil, jovem ou adulto) e a camada de profundidade: Neófito, para quem está começando; Acólito, para quem já caminha; Sábio, para quem quer as fontes.
 
-TODO DIA, UMA PÁGINA NOVA
-Cada dia abre um dos 12 conceitos do Open Codex, como "Tudo vibra", "Dividido por dentro" ou "No limite". Você recebe um versículo, uma reflexão com os pés no chão e uma pergunta para levar com você. Gostou? Compartilhe a palavra do dia no WhatsApp ou nas redes com um toque.
+A PALAVRA DO DIA DA SUA TRADIÇÃO
+Uma palavra para levar no dia, da Bíblia ou dos livros da sua tradição, com uma reflexão prática e uma pergunta. Se você está num plano de leitura, a palavra vem dele. Compartilhe no WhatsApp com um toque ou ouça em voz alta.
 
-DESCUBRA ONDE VOCÊ ESTÁ NO MAPA
-Um teste de 2 minutos, com perguntas do cotidiano: como você tem dormido, o que passa pela sua cabeça, qual ditado combina com você agora. No fim, você descobre em que ponto do caminho está (no piloto automático, diante de uma porta, no limite, dividido, carregando os outros...) e recebe um versículo e três passos práticos para a semana.
+TRADIÇÕES LADO A LADO
+Compaixão, oração, perdão, jejum, sofrimento e morte no Catolicismo, no Protestantismo, no Judaísmo, no Islã, no Hinduísmo, no Budismo, no Taoísmo e no Espiritismo: o que cada uma ensina, seus ritos, o que dizem os seus livros e os pensadores de cada escola.
 
-MENTE: 12 PENSADORES QUE AJUDAM A ENTENDER A FÉ
-De Pitágoras a Agostinho, de Pascal a Gödel. Cada pensador explicado em poucas linhas e ligado a uma verdade da fé. Complete a trilha dos 12 e comece um novo ciclo.
+PLANOS DE LEITURA DO SEU JEITO
+Monte o seu plano: um livro sagrado do começo ao fim, um tema comparando tradições ou um momento da vida (ansiedade, recomeço, luto). Escolha quanto tempo por dia, pause e retome de onde parou.
 
 A BÍBLIA COMPLETA, SEM INTERNET
-Os 66 livros na Bíblia Livre, em português do Brasil. Toque num versículo para compartilhar ou ouvir em voz alta. O app lembra onde você parou.
+Os 66 livros na Bíblia Livre, em português do Brasil, e o Tanakh na ordem judaica. O app lembra onde você parou.
 
-PLANOS DE LEITURA
-Planos curtos para momentos da vida: quando a ansiedade aperta, recomeçar, luto e saudade. Um texto e uma pergunta por dia.
+DESCUBRA ONDE VOCÊ ESTÁ NO MAPA
+Um teste de 2 minutos com perguntas do cotidiano mostra em que ponto do caminho você está e sugere três passos práticos para a semana.
+
+MENTE: PENSADORES E MATEMÁTICOS
+De Pitágoras a Gödel, de Agostinho a Pascal: ideias explicadas em poucas linhas e ligadas à vida espiritual.
 
 CORPO: SEU CORPO É TEMPLO
-Informe sua idade e o app monta uma jornada para o seu momento de vida: juventude, começo da vida adulta, meio da caminhada, maturidade ou sabedoria. Cada prática vem com uma palavra bíblica, porque cuidar do corpo também é oração. Registre água, sono e movimento com metas para a sua idade. Inclui respiração guiada de um minuto.
+Jornadas de cuidado para a sua fase da vida, registro de água, sono e movimento, e respiração guiada de um minuto.
 
 DIÁRIO PESSOAL
-Nove exercícios de escrita para organizar a cabeça e o coração: quando estou dividido, quem me segura, os dias que mudaram minha vida, como quero ser lembrado.
+Exercícios de escrita para organizar a cabeça e o coração.
 
-LEMBRETE E CONSTÂNCIA
-Receba a palavra do dia no horário que escolher e acompanhe seus dias seguidos de caminhada, com marcos de 7, 21 e 40 dias.
+VERSÃO INFANTIL
+Histórias, curiosidades, dicionário da fé, ritos e festas em leitura leve, jornadas de oração, meditação e disciplina com práticas curtas, e pontos e medalhas para incentivar a constância. Feita para usar com um adulto por perto.
 
-LETRA GRANDE E MODO ESCURO
-Ajuste o tamanho da letra e o tema para ler com conforto.
+LEMBRETE, VOZES E CONFORTO
+Lembrete diário no horário que você escolher, leitura em voz alta com escolha de voz, velocidade e tom, letra grande e modo escuro.
 
 PRIVACIDADE DE VERDADE
-Sem cadastro, sem anúncios, sem rastreamento. Tudo o que você escreve fica só no seu celular. Funciona sem internet.
+Sem cadastro, sem anúncios, sem compras e sem rastreamento. Tudo o que você escreve e informa fica só no seu celular. Funciona sem internet.
 
 Este app é um apoio para a sua caminhada e não substitui acompanhamento médico ou psicológico. Em momentos difíceis, ligue para o CVV no 188 (24 horas, gratuito).
 ```
@@ -65,7 +78,7 @@ Este app é um apoio para a sua caminhada e não substitui acompanhamento médic
 |---|---|
 | Ícone do app (512 x 512) | `icone-512.png` |
 | Gráfico de recursos (1024 x 500) | `grafico-destaque-1024x500.png` |
-| Capturas de tela do telefone (mínimo 2) | `tela-1-hoje.png` até `tela-6-espirito.png` |
+| Capturas de tela do telefone (mínimo 2, até 8) | `tela-1-abertura.png` até `tela-8-infantil.png` |
 
 ## 3. Conteúdo do app (respostas dos questionários)
 
@@ -92,12 +105,12 @@ Este app é um apoio para a sua caminhada e não substitui acompanhamento médic
 
 ## 4. Primeira versão (teste fechado)
 
-- Arquivo a enviar: `DivinoSaber-v0.3.0-playstore.aab` (aparece na página de versões do GitHub depois que a chave for configurada).
-- Nome da versão: `0.3.0`
+- Arquivo a enviar: `DivinoSaber-v1.0.0-playstore.aab` (aparece na página de versões do GitHub depois que a chave for configurada).
+- Nome da versão: `1.0.0`
 - Notas da versão:
 ```
 <pt-BR>
-Primeira versão do Divino Saber: palavra do dia, Bíblia completa, planos de leitura, teste "Descubra onde você está no Mapa", pensadores, jornada do corpo, lembrete diário e diário pessoal.
+Primeira versão do Divino Saber: palavra do dia da sua tradição, tradições lado a lado, planos de leitura do seu jeito, Bíblia completa, versão infantil com pontos e medalhas, lembrete diário e leitura em voz alta.
 </pt-BR>
 ```
 

@@ -1,6 +1,6 @@
 /* Divino Saber · lógica do app. O conteúdo fica em conteudo.js */
 {
-const VERSAO='0.8.0';
+const VERSAO='1.0.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SV=b=>`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
@@ -141,7 +141,7 @@ function celebrar(fila){const el=$('#celebra');if(el.classList.contains('on')&&f
  el.classList.add('on');celebrar.fila=fila}
 function renderPontos(){if(!KID())return;$('#streak-chip').textContent=`${S.pts} ${S.pts==1?'ponto':'pts'}`;const el=$('#arvore');if(!el)return;const n=nivel(),tot=I.medalhas.length,tem=Object.keys(S.med).length;
  const pct=n.prox?Math.round((S.pts-n.base)/(n.prox-n.base)*100):100;
- el.innerHTML=`<p class="lbl"><b>Minha árvore</b> ${S.pts} pontos</p><div class="row"><div class="ico" aria-hidden="true">${ICON(4)}</div><div><h3>${n.nome}</h3><p class="ref">${n.prox?`Faltam ${n.prox-S.pts} pontos para o próximo nível`:'Nível máximo!'}</p></div></div><div class="bar"><i style="width:${pct}%"></i></div><p class="note">Medalhas: ${tem} de ${tot}</p><div class="btns"><button class="btn ghost" data-go="medalhas">Ver medalhas</button></div>`}
+ el.innerHTML=`<p class="lbl"><b>Minha árvore</b> ${S.pts} ${S.pts==1?"ponto":"pontos"}</p><div class="row"><div class="ico" aria-hidden="true">${ICON(4)}</div><div><h3>${n.nome}</h3><p class="ref">${n.prox?`Faltam ${n.prox-S.pts} pontos para o próximo nível`:'Nível máximo!'}</p></div></div><div class="bar"><i style="width:${pct}%"></i></div><p class="note">Medalhas: ${tem} de ${tot}</p><div class="btns"><button class="btn ghost" data-go="medalhas">Ver medalhas</button></div>`}
 function renderMedalhas(){const n=nivel();
  $('#medalhas').innerHTML=`<div class="sec"><button class="link" data-go="hoje">‹ Voltar</button><h1>Minhas medalhas</h1><p>${S.pts} pontos · nível ${n.nome}</p></div>
  <div class="card"><p class="lbl"><b>Níveis</b> Da semente à árvore com frutos</p>${I.niveis.map((v,i)=>`<div class="setrow"><span>${i<=n.i?'<strong>':''}${v[1]}${i<=n.i?'</strong>':''}</span><span class="ref">${v[0]} pts</span></div>`).join('')}</div>

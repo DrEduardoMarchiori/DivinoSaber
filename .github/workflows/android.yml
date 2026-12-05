@@ -53,6 +53,14 @@ jobs:
         if: env.HAS_KEY == 'true'
         run: ./gradlew bundleRelease assembleRelease --no-daemon
 
+      - name: Conferir a assinatura
+        if: env.HAS_KEY == 'true'
+        run: |
+          keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab | tee aab.txt
+          grep -q "Sociedade do Divino Saber" aab.txt
+          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q "Sociedade do Divino Saber"
+          echo "Pacote e APK assinados com a chave da SDS."
+
       - name: Compilar APK de teste
         if: env.HAS_KEY != 'true'
         run: ./gradlew assembleDebug --no-daemon
